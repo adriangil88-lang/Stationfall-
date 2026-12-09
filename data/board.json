@@ -1,0 +1,531 @@
+{
+ "_note": "Adjacency read from board image + Launch Manual example of play. 'uncertain' lists links to re-verify.",
+ "sections": {
+  "Therapy Garden": {
+   "g": 1,
+   "deck": "aft",
+   "k": "green",
+   "act": [
+    "Meditate(PC only)"
+   ]
+  },
+  "Storage": {
+   "g": 1,
+   "deck": "aft",
+   "setup": [
+    "Bludgeon",
+    "Helmet"
+   ]
+  },
+  "Aft Exhaust": {
+   "g": 1,
+   "deck": "aft",
+   "dark": 1,
+   "k": "purple",
+   "airlock": 1
+  },
+  "Quarters": {
+   "g": 1,
+   "deck": "aft",
+   "k": "green"
+  },
+  "Kitchen": {
+   "g": 1,
+   "deck": "aft",
+   "k": "purple"
+  },
+  "Suite": {
+   "g": 1,
+   "deck": "aft",
+   "setup": [
+    "Briefcase"
+   ]
+  },
+  "Rec Room": {
+   "g": 1,
+   "deck": "aft",
+   "k": "purple"
+  },
+  "Security Station": {
+   "g": 1,
+   "deck": "aft",
+   "console": 1,
+   "act": [
+    "Cameras",
+    "ManufactureEvidence"
+   ]
+  },
+  "Aft Hub": {
+   "g": 0,
+   "deck": "aft"
+  },
+  "Machine Shop": {
+   "g": 0,
+   "deck": "aft",
+   "k": "green",
+   "setup": [
+    "Bludgeon"
+   ],
+   "act": [
+    "Repair"
+   ]
+  },
+  "Reactor": {
+   "g": 0,
+   "deck": "aft",
+   "power": 1,
+   "setup": [
+    "Nanogel2"
+   ],
+   "nosabbludgeon": 1
+  },
+  "Magnetic Containment": {
+   "g": 0,
+   "deck": "aft",
+   "setup": [
+    "Antimatter"
+   ],
+   "hazard": [
+    "Asphyxiation"
+   ],
+   "act": [
+    "EjectAntimatter"
+   ]
+  },
+  "Aft Airlocks": {
+   "g": 0,
+   "deck": "aft",
+   "dark": 1,
+   "airlock": 1,
+   "setup": [
+    "Helmet"
+   ],
+   "act": [
+    "SectionLaunch"
+   ]
+  },
+  "Nanofactory": {
+   "g": 1,
+   "deck": "mid",
+   "k": "purple",
+   "act": [
+    "ManufactureNanogel"
+   ]
+  },
+  "Mainframe": {
+   "g": 1,
+   "deck": "mid",
+   "power": 1,
+   "console": 1,
+   "k": "green"
+  },
+  "Cryo Lab": {
+   "g": 1,
+   "deck": "mid",
+   "act": [
+    "ReleaseProjectX(Officer)"
+   ]
+  },
+  "Vault X": {
+   "g": 1,
+   "deck": "mid"
+  },
+  "Bio Lab": {
+   "g": 1,
+   "deck": "mid",
+   "act": [
+    "ManufactureXSecret"
+   ]
+  },
+  "Physics Lab": {
+   "g": 1,
+   "deck": "mid",
+   "setup": [
+    "Artifact"
+   ]
+  },
+  "Print Shop": {
+   "g": 1,
+   "deck": "mid",
+   "setup": [
+    "Helmet",
+    "Bludgeon"
+   ],
+   "act": [
+    "ManufactureHelmetBludgeon",
+    "ManufactureGun(Officer)"
+   ]
+  },
+  "Chem Lab": {
+   "g": 1,
+   "deck": "mid",
+   "k": "purple",
+   "act": [
+    "ManufactureFirebomb"
+   ]
+  },
+  "Forward Exhaust": {
+   "g": 1,
+   "deck": "mid",
+   "dark": 1,
+   "airlock": 1
+  },
+  "Forward Hub": {
+   "g": 0,
+   "deck": "mid"
+  },
+  "Array Control": {
+   "g": 0,
+   "deck": "mid",
+   "k": "green",
+   "act": [
+    "Transmit"
+   ]
+  },
+  "Locker Room": {
+   "g": 0,
+   "deck": "fwd",
+   "dark": 1,
+   "k": "purple",
+   "setup": [
+    "Nanogel2"
+   ]
+  },
+  "Hydroponics": {
+   "g": 0,
+   "deck": "fwd",
+   "k": "green",
+   "setup": [
+    "Bludgeon"
+   ]
+  },
+  "Tanks": {
+   "g": 0,
+   "deck": "fwd",
+   "dark": 1,
+   "act": [
+    "Decontaminate"
+   ]
+  },
+  "Storm Shelter": {
+   "g": 0,
+   "deck": "fwd",
+   "k": "purple",
+   "setup": [
+    "Helmet"
+   ]
+  },
+  "Fuel Cells": {
+   "g": 0,
+   "deck": "fwd",
+   "power": 1,
+   "k": "green"
+  },
+  "Forward Airlocks": {
+   "g": 0,
+   "deck": "fwd",
+   "airlock": 1,
+   "k": "purple",
+   "setup": [
+    "Helmet"
+   ]
+  },
+  "Bridge": {
+   "g": 0,
+   "deck": "fwd",
+   "k": "purple",
+   "act": [
+    "ReleaseProjectX(Officer)",
+    "SelfDestruct(Officer)",
+    "AbandonShip(Officer)",
+    "BridgeLaunch(Officer)"
+   ]
+  },
+  "Outer Space": {
+   "g": 0,
+   "dark": 1,
+   "hazard": [
+    "Asphyxiation"
+   ],
+   "act": [
+    "Airlock"
+   ]
+  },
+  "Alcatraz": {
+   "pod": 1,
+   "g": 0,
+   "k": "purple",
+   "cap": 3
+  },
+  "Hail Mary": {
+   "pod": 1,
+   "g": 0,
+   "hazard": [
+    "Asphyxiation"
+   ],
+   "setup": [
+    "Helmet"
+   ],
+   "cap": 3
+  },
+  "Houdini": {
+   "pod": 1,
+   "g": 0,
+   "k": "purple",
+   "k2": "green",
+   "cap": 3
+  },
+  "McQueen": {
+   "pod": 1,
+   "g": 0,
+   "dark": 1,
+   "k": "purple",
+   "cap": 3
+  }
+ },
+ "corridors": [
+  [
+   "Aft Exhaust",
+   "Storage"
+  ],
+  [
+   "Storage",
+   "Therapy Garden"
+  ],
+  [
+   "Therapy Garden",
+   "Aft Hub"
+  ],
+  [
+   "Therapy Garden",
+   "Quarters"
+  ],
+  [
+   "Quarters",
+   "Kitchen"
+  ],
+  [
+   "Kitchen",
+   "Suite"
+  ],
+  [
+   "Suite",
+   "Rec Room"
+  ],
+  [
+   "Rec Room",
+   "Security Station"
+  ],
+  [
+   "Security Station",
+   "Aft Exhaust"
+  ],
+  [
+   "Rec Room",
+   "Aft Hub"
+  ],
+  [
+   "Aft Airlocks",
+   "Machine Shop"
+  ],
+  [
+   "Aft Airlocks",
+   "Reactor"
+  ],
+  [
+   "Machine Shop",
+   "Aft Hub"
+  ],
+  [
+   "Aft Hub",
+   "Reactor"
+  ],
+  [
+   "Reactor",
+   "Magnetic Containment"
+  ],
+  [
+   "Aft Hub",
+   "Forward Hub"
+  ],
+  [
+   "Aft Hub",
+   "Array Control"
+  ],
+  [
+   "Array Control",
+   "Forward Hub"
+  ],
+  [
+   "Nanofactory",
+   "Mainframe"
+  ],
+  [
+   "Mainframe",
+   "Physics Lab"
+  ],
+  [
+   "Mainframe",
+   "Forward Hub"
+  ],
+  [
+   "Nanofactory",
+   "Cryo Lab"
+  ],
+  [
+   "Cryo Lab",
+   "Vault X"
+  ],
+  [
+   "Cryo Lab",
+   "Bio Lab"
+  ],
+  [
+   "Bio Lab",
+   "Forward Hub"
+  ],
+  [
+   "Bio Lab",
+   "Chem Lab"
+  ],
+  [
+   "Chem Lab",
+   "Forward Exhaust"
+  ],
+  [
+   "Forward Exhaust",
+   "Print Shop"
+  ],
+  [
+   "Print Shop",
+   "Physics Lab"
+  ],
+  [
+   "Array Control",
+   "Physics Lab"
+  ],
+  [
+   "Forward Hub",
+   "Tanks"
+  ],
+  [
+   "Tanks",
+   "Locker Room"
+  ],
+  [
+   "Tanks",
+   "Hydroponics"
+  ],
+  [
+   "Tanks",
+   "Storm Shelter"
+  ],
+  [
+   "Tanks",
+   "Fuel Cells"
+  ],
+  [
+   "Tanks",
+   "Forward Airlocks"
+  ],
+  [
+   "Forward Airlocks",
+   "Bridge"
+  ],
+  [
+   "Aft Airlocks",
+   "Alcatraz"
+  ],
+  [
+   "Aft Airlocks",
+   "Hail Mary"
+  ],
+  [
+   "Aft Airlocks",
+   "Houdini"
+  ],
+  [
+   "Aft Airlocks",
+   "McQueen"
+  ]
+ ],
+ "vents": [
+  [
+   "Aft Exhaust",
+   "Aft Hub"
+  ],
+  [
+   "Aft Airlocks",
+   "Aft Hub"
+  ],
+  [
+   "Kitchen",
+   "Reactor"
+  ],
+  [
+   "Mainframe",
+   "Forward Hub"
+  ],
+  [
+   "Vault X",
+   "Bio Lab"
+  ],
+  [
+   "Forward Hub",
+   "Chem Lab"
+  ],
+  [
+   "Array Control",
+   "Forward Exhaust"
+  ]
+ ],
+ "locks_setup": [
+  [
+   "Reactor",
+   "Magnetic Containment"
+  ],
+  [
+   "Cryo Lab",
+   "Vault X"
+  ]
+ ],
+ "airlocks": {
+  "Aft Exhaust": "out",
+  "Forward Exhaust": "out",
+  "Aft Airlocks": "both",
+  "Forward Airlocks": "both"
+ },
+ "kompromat_purple_order": [
+  "Bridge",
+  "Forward Airlocks",
+  "Storm Shelter",
+  "Locker Room",
+  "Chem Lab",
+  "Nanofactory",
+  "Rec Room",
+  "Kitchen",
+  "Aft Exhaust",
+  "Alcatraz",
+  "McQueen",
+  "Houdini"
+ ],
+ "kompromat_green_order": [
+  "Fuel Cells",
+  "Hydroponics",
+  "Array Control",
+  "Mainframe",
+  "Quarters",
+  "Machine Shop",
+  "Therapy Garden",
+  "Houdini"
+ ],
+ "uncertain": [
+  "Aft Hub-Reactor corridor (supported by Launch Manual example)",
+  "Aft Hub-Array Control / Array Control-Forward Hub",
+  "Vent endpoints Mainframe-Forward Hub, Forward Hub-Chem Lab, Array Control-Forward Exhaust",
+  "Storage-Therapy Garden vs Storage-Aft Hub",
+  "Quarters/Panic Pod link",
+  "exact vents spine Aft Hub-Forward Hub",
+  "Airlock arrow directions: Exhausts read as out-only (arrowhead away), Airlocks bidirectional; verify with zoom"
+ ]
+}
