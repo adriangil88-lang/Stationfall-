@@ -23,6 +23,16 @@ const html=fs.readFileSync(path.join(__dirname,'template.html'),'utf8').replace(
 const out=PUB?path.join(PD,'index.html'):path.join(__dirname,mode==='max'?'dist/stationfall_max.html':'dist/stationfall.html');
 fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,html);
 if(PUB){const files=['./','index.html',...fs.readdirSync(path.join(PD,'a')).map(f=>'a/'+f)];
- fs.writeFileSync(path.join(PD,'sw.js'),`const V='sf-${Date.now()}',F=${JSON.stringify(files)};self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>self.skipWaiting()));});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)));});`);
- fs.writeFileSync(path.join(PD,'manifest.webmanifest'),JSON.stringify({name:'Stationfall',short_name:'Stationfall',start_url:'./',display:'standalone',background_color:'#05070d',theme_color:'#05070d',icons:[]}));}
-console.log(out,(html.length/1e6).toFixed(2)+' MB');
+ const sizes={};let total=0;for(const f of files){const p=path.join(PD,f==='./'?'index.html':f);const n=fs.statSync(p).size;sizes[f]=n;if(f!=='./')total+=n;}
+ const icons=['icon-192.png','icon-512.png'];for(const f of icons){fs.copyFileSync(path.join(__dirname,'pwa',f),path.join(PD,f));}
+ fs.writeFileSync(path.join(PD,'sw.js'),`const V='sf-${Date.now()}',F=${JSON.stringify(files)},SZ=${JSON.stringify(sizes)},TOTAL=${total};
+const bc=new BroadcastChannel('sf');let st={done:0,n:F.length,bytes:0,total:TOTAL,ready:false,v:V};
+const say=()=>{try{bc.postMessage(st)}catch(e){}};
+bc.onmessage=e=>{if(e.data&&e.data.q==='status')say();};
+async function load(c){let i=0;const w=async()=>{while(i<F.length){const f=F[i++];const u=f==='./'?'./':f;
+ for(let t=0;t<3;t++){try{const r=await fetch(u,{cache:'reload'});if(!r.ok)throw 0;await c.put(u,r.clone());break;}catch(x){if(t===2)throw x;}}
+ st.done++;st.bytes+=SZ[f]||0;say();}};await Promise.all([w(),w(),w(),w(),w(),w()]);st.ready=true;say();}
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>load(c)).then(()=>self.skipWaiting()));});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>{st.done=F.length;st.bytes=TOTAL;st.ready=true;say();return self.clients.claim();}));});
+self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)));});`);
+ fs.writeFileSync(path.join(PD,'manifest.webmanifest'),JSON.stringify({name:'Stationfall',short_name:'Stationfall',start_url:'./',scope:'./',display:'standalone',background_color:'#05070d',theme_color:'#05070d',icons:[{src:'icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'}]}));}

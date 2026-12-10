@@ -502,6 +502,21 @@ function boot(){
 window.addEventListener('DOMContentLoaded',boot);
 // ---------- offline: service worker cache (when served over http/https) and connection notices ----------
 try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
+// Indicador de descarga offline (progreso real del Service Worker) + botón de instalar
+try{if('BroadcastChannel' in self&&/^https?:/.test(location.protocol)){
+  const mb=n=>(n/1048576).toFixed(1);let chip,hideT;
+  const show=(txt,done)=>{if(!chip){chip=el('div',{id:'offl',style:'position:fixed;left:8px;bottom:8px;z-index:99;background:#0b1220ee;color:#cfe;border:1px solid #2a4a66;border-radius:10px;padding:6px 10px;font:12px system-ui;max-width:78vw;pointer-events:none'});document.body.append(chip);}
+    chip.innerHTML=txt;chip.style.opacity=1;clearTimeout(hideT);if(done)hideT=setTimeout(()=>{chip.style.opacity=.0;},6000);};
+  const bc=new BroadcastChannel('sf');
+  const onSt=d=>{if(!d||d.total===undefined)return;
+    if(d.ready||d.done>=d.n){try{localStorage.setItem('sf-offline','1')}catch(e){}show('✓ Disponible sin conexión · '+mb(d.total)+' MB guardados',true);}
+    else{const p=Math.round(100*d.bytes/d.total);show('⬇ Descargando para uso sin conexión: <b>'+p+' %</b> · '+mb(d.bytes)+' / '+mb(d.total)+' MB ('+d.done+'/'+d.n+' archivos)'+'<div style="height:4px;background:#234;border-radius:2px;margin-top:4px"><div style="height:4px;width:'+p+'%;background:#5cf;border-radius:2px"></div></div>',false);}};
+  bc.onmessage=e=>onSt(e.data);
+  navigator.serviceWorker&&navigator.serviceWorker.ready.then(()=>bc.postMessage({q:'status'}));
+  // si ya estaba descargada, se confirma al abrir (también offline)
+  setTimeout(()=>bc.postMessage({q:'status'}),800);
+  let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;const b=el('button',{class:'tbtn',style:'position:fixed;right:8px;bottom:8px;z-index:99',onclick:async()=>{b.remove();dp.prompt();try{await dp.userChoice}catch(x){}}},'⬇ Instalar app');document.body.append(b);});
+}}catch(e){}
 addEventListener('offline',()=>toast('Sin conexión: la partida contra IA sigue funcionando (solo el modo online no).'));
 addEventListener('online',()=>toast('Conexión recuperada.'));
 window.__sf={get S(){return S;},get view(){return view;},get online(){return online;},get rm(){return rivalMarks;},get fr(){return frames;},AI,T,SC};
