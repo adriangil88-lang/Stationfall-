@@ -150,6 +150,7 @@ function setupScreen(){
   const onl=el('button',{class:'btn',onclick:()=>{const sc=[...document.querySelectorAll('.seat')].map(s=>({type:s.value}));if(!sc.some(s=>s.type==='remote')){modal({title:'Partida online',html:'Pon al menos un asiento como «🌐 Jugador online» para crear la partida, o pulsa «Unirme a una partida».',buttons:[{label:'OK',value:1}]});return;}localStorage.setItem('sf_n',sel.value);hostOnline(+sel.value,$('#team').checked,sc);}},'🌐 Crear partida online');
   const join=el('button',{class:'btn',onclick:joinOnline},'🔗 Unirme a una partida online');
   box.append(el('label',{},'Jugadores: ',sel),team,seats,el('div',{class:'btns',style:'justify-content:flex-start'},go,onl,join),el('p',{class:'sub'},'Modo sin conexión: toda la partida contra IA funciona sin internet. Online: conexión directa entre navegadores (WebRTC), sin servidor de partida; hay que intercambiar un código una vez (no disponible en algunos visores incrustados).'));
+  box.append(offlinePanel());
   const sv=getSaves();if(sv.length){box.append(el('h3',{},'Partidas guardadas'));for(const s of sv){const row=el('div',{class:'row'},el('span',{style:'flex:1'},`${s.auto?'⟳ Autoguardado':'💾 '+s.name} · ${s.n} jug. · min ${s.minute} · ${new Date(s.t).toLocaleString()}`),
       el('button',{class:'btn',onclick:()=>{start(s.n,s.team,s.cfg,s.seed,null,s.S);}},'Continuar'),el('button',{class:'btn',onclick:()=>{delSave(s.id);setupScreen();}},'🗑'));box.append(row);}}
   box.append(el('p',{class:'sub'},'Aviso: la expansión no está incluida (no se ha facilitado su reglamento).'));
@@ -499,6 +500,25 @@ function boot(){
     al.after(el('div',{class:'compact'},sel,el('button',{class:'btn ok',onclick:()=>bs[+sel.value].click()},'Ejecutar')));}).observe($('#bar'),{childList:true});
   setupScreen();
 }
+
+function offlinePanel(){
+  const st=el('div',{id:'offstat',style:'margin:6px 0;font-size:14px'},'Comprobando almacenamiento sin conexión…');
+  const mb=n=>(n/1048576).toFixed(1);
+  const http=/^https?:/.test(location.protocol)&&'serviceWorker' in navigator;
+  const paint=d=>{if(!d||d.total===undefined)return;if(d.ready||d.done>=d.n){st.innerHTML='✅ <b>Disponible sin conexión</b> · '+mb(d.total)+' MB guardados en este dispositivo ('+d.n+' archivos).';}
+    else{const p=Math.round(100*d.bytes/d.total);st.innerHTML='⬇ Descargando: <b>'+p+' %</b> · '+mb(d.bytes)+' / '+mb(d.total)+' MB ('+d.done+'/'+d.n+')<div style="height:6px;background:#234;border-radius:3px;margin-top:4px"><div style="height:6px;width:'+p+'%;background:#5cf;border-radius:3px"></div></div>';}};
+  if(!http)st.textContent='ℹ Para usar sin conexión abre la versión de GitHub Pages (adriangil88-lang.github.io/Stationfall-/); desde este archivo/visor no se puede guardar.';
+  else{try{const bc=new BroadcastChannel('sf');bc.onmessage=e=>paint(e.data);const ask=()=>bc.postMessage({q:'status'});
+    navigator.serviceWorker.getRegistration().then(r=>{if(!r)navigator.serviceWorker.register('sw.js').catch(()=>{});});navigator.serviceWorker.ready.then(ask);setTimeout(ask,500);setTimeout(ask,2000);
+    setTimeout(()=>{if(/Comprobando/.test(st.textContent))st.textContent='Aún no hay descarga en este dispositivo: pulsa «Comprobar descarga» (necesita conexión la primera vez).';},4000);
+    st._ask=ask;}catch(e){}}
+  const inst=el('button',{id:'instbtn',onclick:async()=>{
+    if(window.__dp){window.__dp.prompt();try{await window.__dp.userChoice}catch(e){}return;}
+    const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    alert(ios?'Para instalarla en iPhone/iPad:\n1. Toca el botón Compartir (cuadrado con flecha ⬆︎) de Safari.\n2. Elige «Añadir a pantalla de inicio».\n3. Ábrela desde ese icono: funciona sin conexión.':'Para instalarla en el PC (Edge/Chrome):\nMenú ⋯ → Aplicaciones → «Instalar esta página como aplicación» (o el icono de instalar en la barra de direcciones).');}},'📲 Instalar app');
+  const chk=el('button',{onclick:()=>{if(st._ask)st._ask();navigator.serviceWorker&&navigator.serviceWorker.register('sw.js').then(r=>{r.update&&r.update();}).catch(()=>{});setTimeout(()=>st._ask&&st._ask(),600);}},'↻ Comprobar descarga');
+  return el('div',{style:'margin-top:10px;padding:10px;border:1px solid #2a4a66;border-radius:10px'},el('b',{},'Uso sin conexión'),st,el('div',{class:'btns',style:'justify-content:flex-start'},inst,chk));
+}
 window.addEventListener('DOMContentLoaded',boot);
 // ---------- offline: service worker cache (when served over http/https) and connection notices ----------
 try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
@@ -515,7 +535,7 @@ try{if('BroadcastChannel' in self&&/^https?:/.test(location.protocol)){
   navigator.serviceWorker&&navigator.serviceWorker.ready.then(()=>bc.postMessage({q:'status'}));
   // si ya estaba descargada, se confirma al abrir (también offline)
   setTimeout(()=>bc.postMessage({q:'status'}),800);
-  let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;const b=el('button',{class:'tbtn',style:'position:fixed;right:8px;bottom:8px;z-index:99',onclick:async()=>{b.remove();dp.prompt();try{await dp.userChoice}catch(x){}}},'⬇ Instalar app');document.body.append(b);});
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__dp=e;const q=document.querySelector('#instbtn');if(q)q.textContent='📲 Instalar app (listo)';});
 }}catch(e){}
 addEventListener('offline',()=>toast('Sin conexión: la partida contra IA sigue funcionando (solo el modo online no).'));
 addEventListener('online',()=>toast('Conexión recuperada.'));
