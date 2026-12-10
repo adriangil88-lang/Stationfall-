@@ -1,3 +1,6 @@
+# Jugar ahora (GitHub Pages)
+`index.html` en la raíz es la versión jugable (calidad adecuada, funciona sin conexión como PWA): abre https://adriangil88-lang.github.io/Stationfall-/ en iPhone/iPad/Edge y usa «Añadir a pantalla de inicio». Se regenera con `cd ui && node build.js pub` y copiando `ui/dist/pub/` a la raíz. Los `ui/dist/*.html` de abajo no se suben al repo (se generan con `node build.js art|max`).
+
 # Stationfall digital (3D) — motor de reglas + IA con autoaprendizaje
 
 Digitalización del mod de Steam "Stationfall Official Scripted NEW" (juego base) según el Reference Manual, el Character Dossier y el Launch Manual.
