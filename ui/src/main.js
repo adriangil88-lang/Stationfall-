@@ -9,6 +9,7 @@ import {descOpt} from './i18n.js';
 import {describe,needsTable} from './diff.js';
 import {PCOLORS,PNAMES,POS} from './data.js';
 import {CARDS,PORTRAITS,BOARD} from './assets_gen.js';
+import BRD from '../../data/board.json';
 import {openDocs} from './docs.js';
 import {Link,hash} from './net.js';
 import {DEFAULTS,bind,sfx,buzz,applyA11y,optionsBlock,tour,cbSym} from './extras.js';
@@ -64,6 +65,29 @@ const myName=p=>cbSym(p)+PNAMES[p%9]+(S.variant==='two'?` (color ${Math.floor(p/
 function secretOf(p){const P=S.players[p];return P.revealed?P.pcName:base(P.secret);}
 const ICON={Helmet:'🪖',Bludgeon:'🔨',Gun:'🔫',Briefcase:'💼',Artifact:'🏺',Antimatter:'⚛',Nanogel:'🧪',Nanogel2:'🧪',Medkit:'🩹','Fang Moss':'🌿','Digital Assistant':'🤖'};
 const itemTxt=i=>{if(/^K:/.test(i))return '🗝'+i.slice(2);const b=i.replace(/!$/,'');return (ICON[b]||'◆')+b+(/!$/.test(i)?'📌':'');};
+function globalTokens(){
+  const L=[],PCc=PCOLORS;
+  // minuto: fichas en la pista (15…2, 1 = Abandono automático, 0 = Reentrada)
+  const MX={15:38,14:97,13:160,12:223,11:286,10:348,9:411,8:474,7:537,6:601,5:663,4:727,3:790,2:852,1:898,0:1060};
+  if(MX[S.minute]!==undefined)L.push({at:[MX[S.minute],S.minute===0?35:48],color:'#ffd23f',text:'⏱ '+S.minute,glow:1,r:0.16,y:0.02});
+  // energía: 0/1/2/3+ Secciones de Energía dañadas
+  const dp=Object.keys(BRD.sections).filter(k=>BRD.sections[k].power&&S.sections[k]&&S.sections[k].damaged).length;
+  const PX=[65,210,345,445];const pi=S.power==='blackout'?3:S.power==='backup'?(dp>=2?2:1):0;
+  L.push({at:[PX[Math.min(3,dp)],150],color:S.power==='blackout'?'#ff3b3b':S.power==='backup'?'#ffb020':'#4aff9e',text:'⚡ '+({normal:'Normal',backup:'Reserva',blackout:'Apagón'})[S.power],glow:1,r:0.17});
+  // cámaras / inhibidores: ficha en su casilla ON (verde) u OFF (roja)
+  L.push({at:S.cameras?[85,1868]:[208,1868],color:S.cameras?'#3cb44b':'#e6194b',text:'📷 '+(S.cameras?'ON':'OFF'),glow:1,r:0.2});
+  L.push({at:S.jammers?[1320,1937]:[1462,1937],color:S.jammers?'#3cb44b':'#e6194b',text:'📡 '+(S.jammers?'ON':'OFF'),glow:1,r:0.2});
+  if(S.abandon)L.push({at:[1455,90],color:'#ff3b3b',text:'🚨 ABANDONO',glow:1,r:0.28});
+  if(S.antimatter&&S.antimatter.armed)L.push({at:[1455,200],color:'#b84dff',text:'⚛ Antimateria armada',glow:1,r:0.22});
+  // pista de sospecha: un disco por jugador en Inocente / Sospechoso / Culpable
+  const zone={innocent:2140,suspect:2070,guilty:1990},cnt={};
+  S.players.forEach((P,i)=>{const z=P.status||'innocent';const k=cnt[z]=(cnt[z]||0);cnt[z]++;L.push({at:[75+k*48,zone[z]||2140],color:PCc[i%9],text:String(i+1),r:0.15,size:22});});
+  // caja de traición: un cubo por punto de traición, color del jugador
+  const bi=S.betrayal||{};let n=0;for(const [q,v] of Object.entries(bi))for(let j=0;j<v;j++){L.push({at:[40+(n%6)*28,290+Math.floor(n/6)*28],color:PCc[+q%9],cube:1});n++;}
+  // Project X
+  if(S.projx&&S.projx.released)L.push({at:[290,2045],color:'#ff6a3d',text:'Project X: '+S.projx.card,size:22,r:0.2});
+  return L;
+}
 function piecesForView(){
   const out=[];
   for(const c of Object.values(S.chars)){
@@ -92,7 +116,7 @@ function secInfo(){
 function refresh(extraHL){
   if(!S)return;
   const sel=stackSel?stackSel.sections:[];
-  view.slideMs=OPT.slide&&!OPT.reduce?650/speed:0;view.drawPieces(piecesForView(),secInfo(),(highlights||[]).concat(sel,extraHL||[]),OPT.rivalHL?rivalMarks:null);view.setHidden(hidden);
+  view.slideMs=OPT.slide&&!OPT.reduce?650/speed:0;view.drawGlobals(globalTokens());view.drawPieces(piecesForView(),secInfo(),(highlights||[]).concat(sel,extraHL||[]),OPT.rivalHL?rivalMarks:null);view.setHidden(hidden);
   renderHUD();
 }
 // ---------- HUD ----------
