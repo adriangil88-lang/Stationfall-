@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {IMG_W,IMG_H,POS,TYPE_COLOR} from './data.js';
+const PC=['#e6194b','#3cb44b','#ffe119','#4363d8','#f58231','#911eb4','#46f0f0','#f032e6','#bcf60c'];
 const U=100; // 1 unit = 100 board-view px
 export const W=IMG_W/U,H=IMG_H/U;
 export const toWorld=(p)=>new THREE.Vector3(p[0]/U-W/2,0,p[1]/U-H/2);
@@ -75,6 +76,8 @@ export class View{
         card.position.y=0.07+ph/2+0.02;card.userData.billboard=true;
         if(p.state==='down'){card.userData.flat=true;card.rotation.x=-Math.PI/2+0.15;card.position.set(0,0.12,0);card.material.color.set(0xff9a9a);}
         if(p.selectable){const ring=new THREE.Mesh(new THREE.TorusGeometry(0.4,0.04,8,30),new THREE.MeshBasicMaterial({color:0xffe14a}));ring.rotation.x=Math.PI/2;ring.position.y=0.1;ring.userData.pulse=true;this.marks.add(Object.assign(ring,{position:ring.position.clone().add(pos)}));}
+        (p.cubes||[]).forEach((q,ci)=>{const cu=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.13,0.13),new THREE.MeshStandardMaterial({color:PC[q%9],roughness:0.4}));cu.position.set(-0.36-0.15*(ci%3),0.075+0.14*Math.floor(ci/3),0.22);cu.castShadow=true;g.add(cu);});
+        if(p.carry||p.bad){const L2=this.labelTex((p.bad||'')+' '+(p.carry||''),'#cfe','rgba(10,25,40,.85)',26);const s2=new THREE.Sprite(new THREE.SpriteMaterial({map:L2.t,depthTest:false}));s2.scale.set(L2.w/170,L2.h/170,1);s2.position.set(pos.x,0.3,pos.z+0.4);s2.renderOrder=6;this.labels.add(s2);}
         g.add(card);g.userData.p=p;this.pawns.add(g);
         if(p.label){const L=this.labelTex(p.label,'#fff','rgba(10,14,25,.8)',34);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:L.t,depthTest:false}));sp.scale.set(L.w/230,L.h/230,1);sp.position.set(pos.x,1.15,pos.z);sp.renderOrder=5;this.labels.add(sp);}
       });}

@@ -62,12 +62,14 @@ function cardThumb(name,{label,onPick,pickText='Elegir',small}={}){
 const seatOwner=p=>S.variant==='two'?S.owner[p]:p;
 const myName=p=>cbSym(p)+PNAMES[p%9]+(S.variant==='two'?` (color ${Math.floor(p/2)+1})`:'');
 function secretOf(p){const P=S.players[p];return P.revealed?P.pcName:base(P.secret);}
+const ICON={Helmet:'🪖',Bludgeon:'🔨',Gun:'🔫',Briefcase:'💼',Artifact:'🏺',Antimatter:'⚛',Nanogel:'🧪',Nanogel2:'🧪',Medkit:'🩹','Fang Moss':'🌿','Digital Assistant':'🤖'};
+const itemTxt=i=>{if(/^K:/.test(i))return '🗝'+i.slice(2);const b=i.replace(/!$/,'');return (ICON[b]||'◆')+b+(/!$/.test(i)?'📌':'');};
 function piecesForView(){
   const out=[];
   for(const c of Object.values(S.chars)){
     const push=(o,ix)=>{if(o.state==='annihilated')return;if(o.state==='escaped'||o.escaped)return;
       const sec=o.mesosphere?'meso':(S.sections[o.at]?o.at:'off');
-      out.push({idx:ix||0,name:c.name,sec,state:o.state,type:C[c.name].types[0],label:(c.pieces?c.name.replace('Maintenance ','')+(c.name==='Drones'?'':''):c.name.replace('Telepathic Rat','T.Rat').replace('Digital Assistant','D.Asst').replace('Station Chief','St.Chief').replace('Microbiologist','Microbio.'))});};
+      out.push({idx:ix||0,name:c.name,sec,state:o.state,carry:[].concat((o.items||[]).map(itemTxt),(o.data||[]).map(d=>'💾'+(typeof d==='string'?d:(d&&d.name)||'Data'))).join(' '),cubes:Object.entries(c.infl||{}).flatMap(([q,n])=>Array(n).fill(+q%9)),bad:o.contaminated?'☣':'',type:C[c.name].types[0],label:(c.pieces?c.name.replace('Maintenance ','')+(c.name==='Drones'?'':''):c.name.replace('Telepathic Rat','T.Rat').replace('Digital Assistant','D.Asst').replace('Station Chief','St.Chief').replace('Microbiologist','Microbio.'))});};
     if(c.pieces){T_sync(c);c.pieces.forEach((p,i)=>push(p,i));}else push(c);
     // PC marker
   }
@@ -80,7 +82,8 @@ function secInfo(){
   const info={};
   for(const [k,s] of Object.entries(S.sections)){
     const t=[];if(s.damaged)t.push('⚠DAÑADA');if(s.hazard)t.push(s.hazard==='fire'?'🔥':'☣');
-    if(s.items&&s.items.length){const k2=s.items.filter(i=>/^K:/.test(i)).length,o=s.items.length-k2;if(o)t.push('◆'+o);if(k2)t.push('K'+k2);}
+    if(s.items&&s.items.length)t.push(s.items.map(itemTxt).join(' '));
+    if(s.dark||S.power==='blackout')t.push('🌑');const lk=Object.keys(s.locked||{}).filter(x=>s.locked[x]);if(lk.length)t.push('🔒→'+lk.join(','));
     if(s.launched)t.push('LANZADA');
     if(t.length)info[k]={text:t.join(' ')};}
   if(S.monster&&S.monster.state==='live'){const m=info[S.monster.at]||(info[S.monster.at]={text:''});m.text=(m.text+' 👾').trim();}
