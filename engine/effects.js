@@ -97,6 +97,7 @@ const handlers=Object.assign({},require('./projx.js').H,{
     for(const c of [a,b]){const lim=A.itemLimit(S,c.name);while(c.items.length>lim){const d=c.items.find(i=>!i.endsWith('!'));c.items.splice(c.items.indexOf(d),1);S.sections[c.at].items.push(d);}}
     {const AXe=require('./actions.js');AXe.enterEffects(S,a.name);AXe.enterEffects(S,b.name);} // both moved: entry effects, DESPUÉS de intercambiar las Posesiones (contaminar aplica Peligros 6.1 con el Helmet ya cambiado)
     require('./systems.js').applyHazards(S);},   // 6.1 de nuevo tras intercambiar las Posesiones: un Helmet cambiado de manos cuenta (hallazgo oráculo #1 seed 34)
+  markerOrder(S,q,ch){const i=Math.max(0,parseInt(String(ch),10)||0),idx=q.data.ids[i],m=S.markers[idx];if(!m)return;const R=require('./turn.js');R.resolveMarker(S,m);S.markers.splice(S.markers.indexOf(m),1);},   // 15.7.1
   homework(S,q,ch){if(ch==='(skip)')return;
     const P=S.players[q.player];const R=require('./turn.js');R.revealBC&&R.revealBC(S,q.player,ch);S.revealAct={name:String(ch).split('~')[0],p:q.player};},
 });

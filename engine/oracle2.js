@@ -248,7 +248,7 @@ for(const id of Object.keys(COV).sort())console.log('  '+id.padEnd(70)+String(CO
 // ---- LÍMITES y DUDAS declarados DENTRO del oráculo (no solo en una nota) ----
 const LIMITES=[
  ['l1','board.json (adyacencias de pasillos/ventilaciones/esclusas, Secciones con Consola y listas de acciones) se transcribió a mano de la imagen del tablero; este oráculo la comparte con el motor. Lista "uncertain" en data/board.json.'],
- ['l2','Las tablas de preparación (setup charts) y la tarjeta de Medical (ranuras de estrellas del tracker) son imágenes: no verificadas frente a texto.'],
+ ['l2','Imágenes no verificables frente a texto: gráfico de nº de Personajes por jugadores (2.1.1), posición de fichas de Personaje (2.2.5) y otras fichas (2.2.6) en el tablero/fichas, valores de la pista de Minutos (2.3.1), composición de la ficha de Reentry (15.8.3), gravedad por Sección (5.1.2, datos de tablero) y ranuras de estrellas de Medical. Son los 3 HUECOS que quedan en el índice (2.1.1, 2.2.5, 2.2.6).'],
  ['l3','Datos de personajes (chars.js: tipos, habilidades, límite de Influencia) NO verificados por un tercero; solo las 24 agendas se compararon a mano con el Dossier (/tmp/cmp.py).'],
  ['l4','No modelados en este oráculo: Copy y Robdata (dependen de Jammers/Data), Telepatía→Control remoto encadenado (el motor filtra RemoteControl en Telepatía), personajes con piezas (Drones, Clones), Polizón fuera del tablero, pasos Exterior/Esclusa en la comparación de estado.'],
  ['l5','Requisitos propios de cada Pod (Medevac, Legal, Inspector) se delegan a sectionactions.podMet (no independientes).'],

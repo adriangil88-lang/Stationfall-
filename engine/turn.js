@@ -225,7 +225,7 @@ function apply0(S,ch){
      return S;
    case 'act': return applyAct(S,p,ch);
    case 'consent': return applyConsent(S,ch);
-   case 'resolve': resolve(S,p);nextPlayer(S);return S;
+   case 'resolve': if(resolve(S,p)===false)return S;nextPlayer(S);return S;   // 15.7.1: con varios marcadores se pregunta el orden y se vuelve a este paso
   }
 }
 function perform(S,p,ch){
@@ -324,11 +324,17 @@ function applyConsent(S,ch){
   popSub(S);return S;
 }
 // 15.7 Resolve
+function markerLabel(m){return m.type+(m.section?' '+m.section:'')+(m.pod?' '+m.pod:'')+(m.minute!=null?' @'+m.minute:'');}
 function resolve(S,p){
   // 15.7: Resolve own time markers placed in a previous Minute; Minute-track markers resolve at the end of your turn in that Minute
   const due=S.markers.filter(m=>m.player===p&&(m.type==='antimatter'?S.minute<=m.minute:m.placed!==S.minute));
-  for(const m of due){resolveMarker(S,m);S.markers.splice(S.markers.indexOf(m),1);if(S.over)return;}
-  if(S.projx.released&&S.projx.card)require('./projx.js').monsterTurn(S,p);
+  if(due.length>1){ // 15.7.1 «If there are multiple markers Resolving, you may choose the order.»
+    const labels=due.map((m,i)=>i+': '+markerLabel(m));
+    require('./effects.js').push(S,{kind:'choice',id:'markerOrder',player:p,text:'Resolve a time marker (you choose the order)',options:labels,data:{p,ids:due.map(m=>S.markers.indexOf(m))}});
+    return false;}
+  for(const m of due){resolveMarker(S,m);S.markers.splice(S.markers.indexOf(m),1);if(S.over)return true;}
+  if(S.projx.released&&S.projx.card)require('./projx.js').monsterTurn(S,p);   // 15.7.3 después de resolver los demás eventos
+  return true;
 }
 function resolveMarker(S,m){
   if(m.type==='launch')SA.launchPod(S,m.pod);
@@ -354,4 +360,4 @@ function nextPlayer(S){
   if(!S.over)begin(S);
 }
 function start(S){S.start=S.start||0;S.turn=0;begin(S);}
-module.exports={revealBC,begin:start,getDecision,apply,conspirators,isConsp,pcOf,endMinute,revealOptions};
+module.exports={resolveMarker,revealBC,begin:start,getDecision,apply,conspirators,isConsp,pcOf,endMinute,revealOptions};

@@ -30,7 +30,9 @@ function labels(){
   return L;
 }
 const NONNORM=/^(note|tip|example|tips?:|see |figure)/i;
+const MAN=fs.existsSync(path.join(__dirname,'clasificacion_manual.json'))?JSON.parse(fs.readFileSync(path.join(__dirname,'clasificacion_manual.json'),'utf8')):{};
 function classify(s,anc){
+  const mk=s.id+'.'+s.n;if(MAN[mk]&&MAN[mk].motivo&&MAN[mk].estado==='no_normativa')return {estado:'no_normativa',anclas:[],manual:true};
   if(s.len<=40||NONNORM.test(s.w))return {estado:'no_normativa',anclas:[]};
   const a=[...(anc.get(s.id)||[])];       // anclada: etiqueta/prueba con ese ID exacto
   if(a.length)return {estado:'cubierta',anclas:a.slice(0,4)};
@@ -96,7 +98,7 @@ const LIMITES=[
  `HUECOS: ${hue.length} frases normativas sin ancla en ningún oráculo ni prueba (ver "estado":"hueco" en audit/indice_reglas.json). Se listan por ID abajo; no están verificadas.`,
  `AMPLIAS: ${broad.length} frases cuentan como cubiertas solo por una etiqueta de la cláusula madre, no de su ID exacto; ${depBroad.length} dependen de pruebas citadas por más de 6 frases.`,
  'Una "ancla" prueba que alguna aserción menciona el ID, no que la frase se cumpla entera: el índice mide cobertura, no corrección.',
- 'La clasificación no_normativa es heurística (frases ≤40 caracteres o que empiezan por Note/Tip/Example).',
+ `La clasificación no_normativa es heurística (frases ≤40 caracteres o Note/Tip/Example) más ${Object.keys(MAN).length} clasificadas A MANO (audit/clasificacion_manual.json, cada una con su motivo): son definiciones, convenciones o remisiones; conviene que una persona las revise.`,
  'Sin el texto del reglamento (PDF extraído) no se detecta cambio de reglamento ni se ejecutan 3 autopruebas.',
  'Solo se indexa el Reference Manual; Launch Manual, Dossier (agendas verificadas a mano) y FAQ no tienen índice frase a frase.',
 ];
