@@ -163,12 +163,12 @@ function secLegal(S,n){
         case 'ManufactureHelmetBludgeon':if(real(c).length<limit(S,n)){add({act:'Manufacture',item:'Helmet'});add({act:'Manufacture',item:'Bludgeon'});}break;
         case 'ManufactureGun':if(real(c).length<limit(S,n))add({act:'Manufacture',item:'Gun'});break;
       }}
-    if(bd.console){                                                                                                   // 11.6, 14.x (en Blackout: ver DUDAS d1)
+    for(const pod of Object.keys(S.sections))if(S.sections[pod].pod&&nbrs(S,c.at,'corridor').includes(pod)&&podReady(S,pod))add({act:'SectionLaunch',pod});   // 13.7
+  }
+  if(bd.console&&und){                                                                                               // 11.6, 14.x: 7.2.2.1 desactiva solo Acciones de Sección; las de Consola siguen en Blackout (DUDA d1)
       for(const sn of Object.keys(S.sections))if(S.sections[sn].hazard&&sn!=='Outer Space')add({act:'HazardSuppression',section:sn});   // 14.1
       if(S.jammers||S.power==='normal')add({act:'Jammers',to:!S.jammers});                                            // 14.2 + 7.2.1.1
     }
-    for(const pod of Object.keys(S.sections))if(S.sections[pod].pod&&nbrs(S,c.at,'corridor').includes(pod)&&podReady(S,pod))add({act:'SectionLaunch',pod});   // 13.7
-  }
   if(S.sections[c.at].pod&&podReady(S,c.at))add({act:'TimedLaunch',pod:c.at});                                        // 13.6 (también en Blackout)
   return L;
 }
@@ -263,13 +263,13 @@ const LIMITES=[
  ['l12','Mutación: 14 mutantes del motor probados; sobreviven por equivalencia 11.2 Autopreservación exenta en el oráculo, hasGun/Item-Character (duda d4) y revive 12.11.2 (cubierto solo por test_revive.js).'],
 ];
 const DUDAS=[
- ['d1','¿El Blackout desactiva también las Acciones de Consola (Hazard Suppression, Jammers) o solo las de Sección? El motor las desactiva.','test_sec2.js','¿"Section Actions … disabled" en Blackout (7.2) incluye las de Consola de 11.6?'],
- ['d2','¿Hace falta el consentimiento del anfitrión al usar Telepatía de la Rata? El motor no lo pide.','test_telepathy.js','¿El anfitrión del Telepathic Rat puede vetar la acción?'],
- ['d3','¿Los Sobornos grises solo se usan cuando Billionaire es el Conspirador Activado? El motor lo exige.','test_grey.js','¿Se puede usar un Soborno gris estando Activado otro Conspirador del mismo jugador?'],
+ ['d1','¿El Blackout desactiva también las Acciones de Consola (Hazard Suppression, Jammers) o solo las de Sección? El motor, por la letra de 7.2.2.1 (solo nombra Acciones de Sección), las deja disponibles.','test_sec2.js','¿"Section Actions … disabled" en Blackout (7.2) incluye las de Consola de 11.6?'],
+ ['d2','¿Hace falta el consentimiento del anfitrión al usar Telepatía de la Rata? El motor no lo pide. Texto literal (Dossier, Rat): «Perform an Action with a Colocated Unhelmeted Human, ignoring Self-Preservation»; no menciona consentimiento, coherente con el motor.','test_telepathy.js','¿El anfitrión del Telepathic Rat puede vetar la acción?'],
+ ['d3','¿Los Sobornos grises solo se usan cuando Billionaire es el Conspirador Activado? El motor lo exige. Texto literal (Dossier, Billionaire/Rich): «When Activated, you may use a grey Bribe instead of your own»; coherente con el motor. Su consejo «when you Reveal you can use your grey Bribes» es un Tip, no regla.','test_grey.js','¿Se puede usar un Soborno gris estando Activado otro Conspirador del mismo jugador?'],
  ['d4','¿Se puede atacar con Gun/Bludgeon a un Personaje-Objeto (Rata)? El motor lo excluye y ofrece Rob.','test_ratitem.js','¿Un Gun puede Annihilate a la Rata llevada como Objeto?'],
- ['d5','¿Enigma (Stranger) restaura la puntuación de Bonus Character? Se asume que sí.','test_powers.js','¿Un Stranger revelado como Enigma puntúa como Bonus Character?'],
- ['d6','¿Fine Print ("Activate NPCs Possessing NDA") cubre todo NPC Humano o Robot con NDA? Se asume que sí.','test_powers.js','¿Incluye Robots y Humanos Down?'],
- ['d7','Talk Them Through It: definición de Conspiradores según 4.3.1.','test_powers.js','¿Cuenta el Troubleshooter como su propio Conspirador?'],
+ ['d5','¿Enigma (Stranger) restaura la puntuación de Bonus Character? Se asume que sí. Texto literal (Dossier, Stranger/Enigma): «retain them as Bonus Characters»; el motor lo interpreta como que siguen puntuando; el libro no dice expresamente que puntúen.','test_powers.js','¿Un Stranger revelado como Enigma puntúa como Bonus Character?'],
+ ['d6','¿Fine Print ("Activate NPCs Possessing NDA") cubre todo NPC Humano o Robot con NDA? Se asume que sí. Texto literal (Dossier, Legal): «You may Activate NPCs Possessing NDA»; sin distinción de Humano/Robot; solo Vivos pueden Activarse (4.3.1).','test_powers.js','¿Incluye Robots y Humanos Down?'],
+ ['d7','Talk Them Through It: definición de Conspiradores según 4.3.1. Texto literal (Dossier, Troubleshooter): ya tiene Jury Rig y Tunnel Rat propios, así que que cuente o no como su propio Conspirador no cambia ningún resultado.','test_powers.js','¿Cuenta el Troubleshooter como su propio Conspirador?'],
 ];
 { // Cada duda debe tener su prueba y pasar
   const cp=require('child_process');let okd=0;

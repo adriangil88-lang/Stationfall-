@@ -22,9 +22,11 @@ S.sections['Outer Space'].hazard='vacuum';S.sections['Bio Lab'].hazard='fire';
 t(!sa().some(o=>o.act==='HazardSuppression'&&o.section==='Outer Space'),'14.1 Outer Space no se suprime');
 t(sa().some(o=>o.act==='HazardSuppression'&&o.section==='Bio Lab'),'14.1 Bio Lab sí');
 S.sections['Outer Space'].hazard=null;S.sections['Bio Lab'].hazard=null;
-// DUDA d1: en Blackout las Acciones de Consola quedan desactivadas (motor) — ver oracle2.js DUDAS
+// DUDA d1: 7.2.2.1 desactiva solo Acciones de Sección; las de Consola siguen disponibles (lectura literal) — ver oracle2.js DUDAS
 for(const p of PW.slice(0,2))S.sections[p].damaged=true;S.power='blackout';
-t(!sa().some(o=>o.act==='Jammers'||o.act==='HazardSuppression'),'d1: Blackout desactiva Acciones de Consola');
+S.sections['Bio Lab'].hazard='fire';S.jammers=true;
+t(sa().some(o=>o.act==='HazardSuppression'&&o.section==='Bio Lab')&&sa().some(o=>o.act==='Jammers'&&o.to===false),'d1: en Blackout siguen disponibles las Acciones de Consola (7.2.2.1 solo nombra las de Sección)');
+S.jammers=false;t(!sa().some(o=>o.act==='Jammers'),'7.2.1.1 en Blackout los Inhibidores no se pueden encender');S.sections['Bio Lab'].hazard=null;
 for(const p of PW)S.sections[p].damaged=false;S.power='normal';
 // Pods: Sección adyacente al Pod + Pod ocupado + Abandon Ship (5.5.4, 13.7)
 const AJ=require('./core.js').adjacencyFor(S);

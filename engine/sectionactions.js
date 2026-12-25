@@ -95,10 +95,11 @@ function sectionActions(S,n,abil={}){
        case 'SectionLaunch': break;
       }
     }
-    if(d.console&&(human||robot||true)){ // 14: Console actions
-      for(const sn of Object.keys(S.sections))if(S.sections[sn].hazard&&sn!=='Outer Space')push('HazardSuppression',{section:sn});
-      if(S.jammers||Y.POWER.every(p=>!S.sections[p].damaged))push('Jammers',{to:!S.jammers}); // 7.2.1.1 cannot be turned ON while a Power Section is Damaged
-    }
+  }
+  // 14: Console Actions. 7.2.2.1 solo desactiva las Acciones de SECCIÓN en Blackout (las de Consola, 11.6/14, son otra clase): siguen disponibles
+  if(undamaged&&d.console){
+    for(const sn of Object.keys(S.sections))if(S.sections[sn].hazard&&sn!=='Outer Space')push('HazardSuppression',{section:sn});
+    if(S.jammers||Y.POWER.every(p=>!S.sections[p].damaged))push('Jammers',{to:!S.jammers}); // 7.2.1.1 cannot be turned ON while a Power Section is Damaged
   }
   // Cargo Claw (Troubleshooter): any Character may Grip from the connected Section: Pick Up an Item in Outer Space or Down a Character in Outer Space
   if(S.cargoClaw&&c.at===S.cargoClaw&&undamaged&&!blackout){

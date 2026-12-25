@@ -111,3 +111,9 @@ Nuevas pruebas por frase: `test_clausulas4.js` (preparación, jugadores, Seccion
 - Mutación (arnés ampliado: ahora cuenta también las pruebas por frase, no solo los oráculos): 7 mutantes, 5 muertos, 2 supervivientes clasificados: (a) Gun contra Personaje-Item (duda d4, declarada en oracle2); (b) quitar la guarda de Jammers en `sectionactions.js` línea 135: equivalente, porque la línea 100 impone la misma regla (7.2.1.1) antes.
 - Prueba visual 390×844 y 844×390: 0 ventanas fuera de pantalla, 0 errores de consola. No medido: dispositivo real, gestos táctiles, rendimiento 3D. Las ventanas de Stationfall no se arrastran (esa norma era de Warhammer).
 - Partidas reales: no se aportó ningún registro; no se ha comparado nada.
+
+## Dudas de interpretación: contraste con fuentes (2026-12-25)
+- Búsqueda de FAQ/erratas oficiales (RulesPal FAQ de terceros: solo lista preguntas, sin respuestas; BGG; VASSAL): **no hay respuesta oficial publicada** para ninguna de las 7 dudas. Siguen siendo preguntas para una persona con el juego y, idealmente, el diseñador.
+- Cotejo con el texto literal del Reglamento y el Dossier: d2, d3, d5, d6 y d7 son coherentes con el motor (texto citado dentro del oráculo; d7 no cambia ningún resultado).
+- **d1 corregida en el motor:** 7.2.2.1 solo desactiva las Acciones de *Sección* en Blackout; las de Consola (11.6, cap. 14) siguen disponibles (Hazard Suppression y apagar Inhibidores; encender sigue prohibido sin energía normal, 7.2.1.1). Antes el motor las desactivaba. Prueba actualizada en `test_sec2.js`, oracle2 alineado.
+- Regresión tras el cambio: ALL OK; oracle.js y oracle2.js sin violaciones (semillas 3, 8, 21, 34, 55 × 200).
