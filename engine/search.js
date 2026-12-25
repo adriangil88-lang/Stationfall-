@@ -62,7 +62,7 @@ function chooseSearch(S,d,model,level,rnd,cfg,traj){
   const L=AI.LEVELS[level]||AI.LEVELS.medium;let i;
   if(rnd()<L.eps)i=Math.floor(rnd()*a.list.length);
   else{let r=rnd(),acc=0;i=a.list.length-1;for(let k=0;k<a.post.length;k++){acc+=a.post[k];if(r<=acc){i=k;break;}}}
-  if(traj)traj.push({p,feats:a.feats,target:a.post,i});
+  if(traj)traj.push({p,feats:a.feats,target:a.post,pr:AI.softmax(a.sc,1),i});
   return a.list[i];
 }
 module.exports={chooseSearch,analyse,determinize,finish,value,clone,mulberry};

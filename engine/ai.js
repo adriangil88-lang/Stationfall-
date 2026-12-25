@@ -96,6 +96,7 @@ function greedyChoose(S,d,model,rnd){
 function choose(S,d,model,level,rnd,traj){
   const p=d.player;
   if(typeof process!=='undefined'&&process.env&&process.env.FORCEACT&&d.type==='activate'&&level==='medium'){const a=(d.options||[]).filter(o=>o.kind==='activate');if(a.length&&Math.random()<+process.env.FORCEACT)return a[Math.floor(Math.random()*a.length)];}   // solo entrenamiento (currículo): fuerza a explorar el nivel de Acciones
+  if(level==='search'){const SRm=require('./search.js');const r=SRm.chooseSearch(S,d,model,'medium',rnd,{rollouts:+process.env.EIR||4,topK:3,beta:12},traj);if(r!==null&&r!==undefined)return r;level='medium';}   // solo entrenamiento: mejora por búsqueda (expert iteration)
   if(level==='greedy'){const g=greedyChoose(S,d,model,rnd);if(g)return g;level='medium';}let {list,opts}=candidates(d);
   // A declared Bribe/Kompromat cannot be "cancelled" by the AI just to repeat it (that is a free-action loop): drop 'end' there when something else is possible.
   if(d.type==='act'&&S.sub&&(S.sub.kind==='bribe'||S.sub.kind==='komp')&&list.length>1&&list.some(o=>o.kind!=='end')){const k=list.map((o,i)=>o.kind==='end'?-1:i).filter(i=>i>=0);list=k.map(i=>list[i]);opts=k.map(i=>opts[i]);}

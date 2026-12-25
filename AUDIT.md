@@ -123,3 +123,6 @@ Nuevas pruebas por frase: `test_clausulas4.js` (preparación, jugadores, Seccion
 - Herramientas: `audit/ia_autoaprendizaje.js` (variación por semilla), `engine/eval_actividad.js` (actividad y victorias).
 - Límite (también en oracle2.js, `l-ia`): ataque/forzar rival/sacrificio/defensa de objetivos sin aprendizaje con propósito demostrado; actuar no rinde contra pasivos con esta puntuación.
 - Interfaz verificada en navegador headless (390×844, 844×390): repetición del turno rival ×1/×½, cámara guiada con velocidad, deshacer con 🎲, visor con desplegable de los 3 PDF + buscador; PDFs reales descargables también en la build `art`. Sin errores de consola. No medido: dispositivo real.
+
+## Liga de autojuego (2026-12-25, noche)
+- `engine/league.js` (reanudable): aprendiz contra un pool que crece con sus versiones anteriores + rivales fijos (hard pasivo, greedy, modelos activos); REINFORCE con base móvil + bonus de entropía (ENT) + mejora por búsqueda (EIFRAC, política hacia la distribución de rollouts; nivel interno `search` en ai.js). 15 rondas (~2000 partidas): sin mejora sobre el medio actual (12,5% vs 17,5% de victorias frente a 3 difíciles; ~1,3 acciones/partida). No adoptado; declarado como límite en `l-ia`.
