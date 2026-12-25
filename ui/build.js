@@ -14,7 +14,7 @@ fs.writeFileSync(path.join(__dirname,'src/assets_gen.js'),g);
 {const meta=JSON.parse(fs.readFileSync(path.join(A,'docs/meta.json'),'utf8'));let d='export const DOCS=[\n';
  for(const m of meta){const dir=path.join(A,'docs',(mode==='max'?'max_':'art_')+m.id);const files=fs.readdirSync(dir).sort();
   const pages=m.pages.map((p,i)=>`{w:${p.w},h:${p.h},img:${JSON.stringify(b64(path.join(dir,files[i]),'image/jpeg'))},words:${JSON.stringify(p.words)}}`);
-  const pdf=mode==='max'?JSON.stringify(b64(`${A}/docs/pdf/${m.id}.pdf`,'application/pdf')):'null';
+  const pdf=(mode==='max'||mode==='art')?JSON.stringify(b64(`${A}/docs/pdf/${m.id}.pdf`,'application/pdf')):'null';
   d+=`{id:${JSON.stringify(m.id)},title:${JSON.stringify(m.title)},pdf:${pdf},pages:[${pages.join(',')}]},\n`;}
  d+='];\n';fs.writeFileSync(path.join(__dirname,'src/docs_gen.js'),d);}
 const r=esbuild.buildSync({entryPoints:[path.join(__dirname,'src/main.js')],bundle:true,minify:true,write:false,format:'iife',target:['es2020'],loader:{'.json':'json'},logLevel:'warning'});

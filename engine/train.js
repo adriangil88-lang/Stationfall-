@@ -4,12 +4,13 @@ const GAMES=+process.argv[2]||200,OUT=process.argv[3]||'weights.json',CK=(proces
 if(process.env.TEMP)AI.LEVELS.medium.T=+process.env.TEMP;if(process.env.EPS)AI.LEVELS.medium.eps=+process.env.EPS;
 const model=new AI.Model(fs.existsSync(OUT)?JSON.parse(fs.readFileSync(OUT)):{});
 const FZ=process.env.VS?new AI.Model(JSON.parse(fs.readFileSync(process.env.VS))):null;
+const LEAGUE=process.env.LEAGUE?process.env.LEAGUE.split(','):null; // p.ej. LEAGUE=greedy,greedy,hard : niveles de los 3 rivales congelados
 const rnd=mulberry(12345+Math.floor(Date.now()%100000));
 let base=0,lr=+process.env.LR||0.02,t0=Date.now(),wins=0;
 for(let g=1;g<=GAMES;g++){
   const pl=FZ?4:[3,4,4,5,6][Math.floor(rnd()*5)];
   const pots={};const pot=(S)=>{const S2=JSON.parse(JSON.stringify(S));SC.stationfall(S2);SC.autoDeliver(S2);const r=S2.players.map(P=>SC.score(S2,P.id).total);const m=r.reduce((a,b)=>a+b,0)/r.length;return r.map(x=>(x-m)/6);};
-  const {S,res,traj}=playGame({players:pl,seed:1+Math.floor(rnd()*1e6),chars:undefined},FZ?[model,FZ,FZ,FZ]:[model],FZ?['medium','hard','hard','hard']:['medium'],rnd,true,12000,{onStep:process.env.AUDIT?require('./audit.js').check:undefined,onTurn:(S,seat,idx)=>{try{const ph=pot(S);(pots[seat]=pots[seat]||[]).push({idx,v:ph[seat]});}catch(e){}}});
+  const {S,res,traj}=playGame({players:pl,seed:1+Math.floor(rnd()*1e6),chars:undefined},FZ?[model,FZ,FZ,FZ]:[model],FZ?(LEAGUE?['medium',...LEAGUE.map((x,i)=>LEAGUE[(i+g)%LEAGUE.length])]:['medium','hard','hard','hard']):['medium'],rnd,true,12000,{onStep:process.env.AUDIT?require('./audit.js').check:undefined,onTurn:(S,seat,idx)=>{try{const ph=pot(S);(pots[seat]=pots[seat]||[]).push({idx,v:ph[seat]});}catch(e){}}});
   const tot=res.results.map(r=>r.total);const mean=tot.reduce((a,b)=>a+b,0)/tot.length;
   // reward per seat: relative score + win bonus, penalty for Guilty ineligibility
   const rew=S.players.map((P,i)=>(tot[i]-mean)/6+(res.winners.includes(i)?1:0)-(P.status==='guilty'&&!res.winners.includes(i)?0.3:0));

@@ -57,7 +57,7 @@ function optTokens(S,p,d,o,cx){
   return T;
 }
 // one-step lookahead: change in my hypothetical final score (if Stationfall happened now) caused by the option; learned weights decide how much it matters
-const LOOK=(typeof process!=='undefined'&&process.env&&process.env.LOOK)?true:false; // experimental (no measurable gain)
+const LOOK=!(typeof process!=='undefined'&&process.env&&process.env.NOLOOK); // rasgos de «mirar adelante» activos por defecto (los modelos easy/medium se entrenaron con ellos)
 function hyp(S,p){const S2=JSON.parse(JSON.stringify(S));const SC=require('./scoring.js');SC.stationfall(S2);SC.autoDeliver(S2);const r=S2.players.map(P=>SC.score(S2,P.id).total);let o=0;for(let i=0;i<r.length;i++)if(i!==p)o+=r[i];return r[p]-o/Math.max(1,r.length-1);}
 const bk=x=>x<=-3?'-3':x<=-1?'-1..-3':x<0?'-':x===0?'0':x<=1?'+1':x<=3?'+1..3':'+3';
 function lookTokens(S,p,d,opts){
@@ -81,8 +81,22 @@ class Model{
 // level -> sampling parameters (training level = how much the model has learned is chosen by the weights file)
 const LEVELS={easy:{T:1.6,eps:0.25,scale:1},medium:{T:1.0,eps:0.08,scale:1},hard:{T:0.8,eps:0.0,scale:1}};
 function softmax(xs,T){const m=Math.max(...xs);const e=xs.map(x=>Math.exp((x-m)/T));const z=e.reduce((a,b)=>a+b,0);return e.map(x=>x/z);}
+// Rival de entrenamiento 'greedy' (no es un nivel jugable): elige la acción que más sube su puntuación esperada si el juego acabara ahora.
+function hypScore(S,p){const SC=require('./scoring.js');const S2=JSON.parse(JSON.stringify(S));SC.stationfall(S2);SC.autoDeliver(S2);return SC.score(S2,p).total;}
+function greedyChoose(S,d,model,rnd){
+  const p=d.player;
+  if(d.type==='activate'){const a=(d.options||[]).filter(o=>o.kind==='activate');if(a.length&&rnd()<0.8)return a[Math.floor(rnd()*a.length)];return null;}
+  if(d.type==='act'&&(d.options||[]).length>1){const T=require('./turn.js');const opts=d.options.filter(o=>o.kind!=='end'&&o.kind!=='wait');const base=hypScore(S,p);let best=-1e9,bl=[];
+    for(const o of opts){let v;try{const S2=JSON.parse(JSON.stringify(S));T.apply(S2,o);v=hypScore(S2,p)-base;}catch(e){continue;}
+      if(v>best+1e-9){best=v;bl=[o];}else if(Math.abs(v-best)<1e-9)bl.push(o);}
+    if(best>0.01)return bl[Math.floor(rnd()*bl.length)];
+    return d.options.find(o=>o.kind==='end')||d.options.find(o=>o.kind==='wait')||d.options[0];}
+  return null;
+}
 function choose(S,d,model,level,rnd,traj){
-  const p=d.player;let {list,opts}=candidates(d);
+  const p=d.player;
+  if(typeof process!=='undefined'&&process.env&&process.env.FORCEACT&&d.type==='activate'&&level==='medium'){const a=(d.options||[]).filter(o=>o.kind==='activate');if(a.length&&Math.random()<+process.env.FORCEACT)return a[Math.floor(Math.random()*a.length)];}   // solo entrenamiento (currículo): fuerza a explorar el nivel de Acciones
+  if(level==='greedy'){const g=greedyChoose(S,d,model,rnd);if(g)return g;level='medium';}let {list,opts}=candidates(d);
   // A declared Bribe/Kompromat cannot be "cancelled" by the AI just to repeat it (that is a free-action loop): drop 'end' there when something else is possible.
   if(d.type==='act'&&S.sub&&(S.sub.kind==='bribe'||S.sub.kind==='komp')&&list.length>1&&list.some(o=>o.kind!=='end')){const k=list.map((o,i)=>o.kind==='end'?-1:i).filter(i=>i>=0);list=k.map(i=>list[i]);opts=k.map(i=>opts[i]);}
   if(!list.length)return null;

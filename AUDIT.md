@@ -117,3 +117,9 @@ Nuevas pruebas por frase: `test_clausulas4.js` (preparación, jugadores, Seccion
 - Cotejo con el texto literal del Reglamento y el Dossier: d2, d3, d5, d6 y d7 son coherentes con el motor (texto citado dentro del oráculo; d7 no cambia ningún resultado).
 - **d1 corregida en el motor:** 7.2.2.1 solo desactiva las Acciones de *Sección* en Blackout; las de Consola (11.6, cap. 14) siguen disponibles (Hazard Suppression y apagar Inhibidores; encender sigue prohibido sin energía normal, 7.2.1.1). Antes el motor las desactivaba. Prueba actualizada en `test_sec2.js`, oracle2 alineado.
 - Regresión tras el cambio: ALL OK; oracle.js y oracle2.js sin violaciones (semillas 3, 8, 21, 34, 55 × 200).
+
+## IA por autoaprendizaje y funciones de interfaz (2026-12-25, tarde)
+- Diagnóstico: las políticas aprendidas eran casi deterministas y pasivas (medio: renegociar/saltar; difícil: 0 acciones reales). Entrenamiento con currículo (activación forzada 0.9→0.5, rasgos LOOK, liga) → nuevos modelos `easy` (10 acciones/partida) y `medium` (1.1); `hard` se mantiene (pasivo, el mejor puntuando). Orden de fuerza: 9% < 23.5% < 37.3% de victorias.
+- Herramientas: `audit/ia_autoaprendizaje.js` (variación por semilla), `engine/eval_actividad.js` (actividad y victorias).
+- Límite (también en oracle2.js, `l-ia`): ataque/forzar rival/sacrificio/defensa de objetivos sin aprendizaje con propósito demostrado; actuar no rinde contra pasivos con esta puntuación.
+- Interfaz verificada en navegador headless (390×844, 844×390): repetición del turno rival ×1/×½, cámara guiada con velocidad, deshacer con 🎲, visor con desplegable de los 3 PDF + buscador; PDFs reales descargables también en la build `art`. Sin errores de consola. No medido: dispositivo real.
