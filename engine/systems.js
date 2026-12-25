@@ -34,7 +34,7 @@ function clearLocks(S){for(const s of Object.values(S.sections))s.locked={};}
 function abandonShip(S,o={}){ if(S.abandon)return; S.abandon=true; if(!o.keepLocks)clearLocks(S); S.log.push({e:'abandonShip'}); }
 function releaseProjX(S){ if(S.projx.released)return; S.projx.released=true;S.projxEverReleased=true; S.log.push({e:'projX'}); require('./projx.js').setup(S); }
 function damage(S,sec){
-  const s=S.sections[sec];if(!s||s.damaged)return false;
+  const s=S.sections[sec];if(!s||s.damaged||sec==='Outer Space')return false;   // 5.1.7.2 Outer Space no puede Dañarse
   s.damaged=true; if(sec==='Vault X')releaseProjX(S);
   updatePower(S);return true;
 }

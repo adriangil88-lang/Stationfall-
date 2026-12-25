@@ -1,7 +1,7 @@
 'use strict';
 // Pruebas dirigidas, 3ª tanda: capítulos 4 (Personajes), 5 (Secciones), 6 (Peligros), 11–12 (Acciones)
 const {newGame}=require('./state.js');const T=require('./turn.js');const C=require('./chars.js').C;const A=require('./actions.js');const Y=require('./systems.js');const AB=require('./abilities.js');
-let bad=0;const t=(c,m)=>{if(!c){bad++;console.log('FALLO',m);}};
+let bad=0;const t=require('./anclas.js')(__filename,()=>{bad++;});
 const BAD=['armored','fastTalk','peacekeeper','badge','brutal','pride','adrenaline','tunnelRat'];
 function fresh(){const S=newGame({players:4,seed:3,chars:27});S.start=0;T.begin(S);
   const hs=Object.keys(S.chars).filter(n=>C[n].types.includes('human')&&!S.chars[n].pieces&&!['Daredevil','Stowaway'].includes(n)&&!BAD.some(k=>AB.has(S,n,k)));

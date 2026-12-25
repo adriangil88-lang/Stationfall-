@@ -96,3 +96,12 @@ Objetivo del usuario: exactitud 100 % frase a frase. Resultado del índice (`aud
 Nuevas pruebas por frase: `test_clausulas4.js` (preparación, jugadores, Secciones, Peligros, Antimateria en Mesosfera, Autopreservación), `test_clausulas5.js` (turno 15.x, Soborno/Kompromat/rechazo, Reentry, Stationfall 16.x, 2 jugadores 17.2, 3 jugadores 17.3, equipos 18), `test_clausulas6.js` (definiciones comprobables, energía).
 **Fallo real del motor encontrado y corregido:** 15.7.1 «si hay varios marcadores, puedes elegir el orden»: el motor los resolvía en orden fijo. Ahora sale una ventana de elección (`markerOrder`) y se vuelve al paso de Resolver hasta acabar; el Monstruo actúa después (15.7.3).
 **Honestidad sobre «100 %»:** una ancla significa que una prueba/aserción cita esa cláusula, no que cada frase tenga su aserción propia: 232 frases dependen de pruebas que citan más de 6 frases. No se puede afirmar exactitud absoluta: quedan los límites l1–l14 del oráculo (tablero e imágenes, datos de personajes salvo agendas, expansión sin reglamento, sin partidas reales, sin dispositivo real) y las 7 dudas de interpretación que requieren a una persona con el juego.
+
+## Ronda «por el principio»: una aserción propia por frase (2026-12-25)
+- `engine/anclas.js` registra cada aserción superada cuyo mensaje empieza por un ID de cláusula; `audit/audit_indice_reglas.js` ejecuta todas las pruebas y distingue: aserción propia que pasa (nivel fuerte) / mención de ID / cláusula madre.
+- Nuevas pruebas por frase: `test_clausulas7` a `test_clausulas12` (capítulos 2–7, 8–11, 12–13, 15–17).
+- Resultado: **306 de 309** frases normativas con aserción propia que pasa (antes 174 de 309; 232 dependían de pruebas amplias). Quedan 3 huecos declarados: 2.1.1, 2.2.5, 2.2.6 (solo imágenes, límite l2).
+- Fallo real hallado y corregido: `damage()` no impedía Dañar Outer Space (5.1.7.2); ahora devuelve false (regresión en `test_clausulas7`). `turn.resolve` se exporta para probar 15.7.3 (orden marcadores → Monstruo).
+- Aserciones flojas que escribí (tautologías, `||true`) las eliminé o endurecí antes de contarlas.
+- Límite honesto (también dentro del oráculo): una aserción propia comprueba la parte comprobable de su frase con el motor real, escrito por la misma autora; no sustituye a oracle.js/oracle2.js, y no cubre lo que depende de imágenes ni de las 7 dudas de interpretación.
+- Regresión: `run_all_tests.sh` ALL OK; oracle.js y oracle2.js sin violaciones (semillas 3, 8, 21, 34, 55 × 200 partidas); autoprueba del índice 8/8.

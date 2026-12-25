@@ -2,7 +2,7 @@
 // 6ª tanda: definiciones comprobables (4.1.1, 4.5.1, 5.1.2, 5.1.5, 5.1.6, 5.5.1, 7.6.2, 9.6.1, 16.1) y Estado de energía
 const {newGame}=require('./state.js');const T=require('./turn.js');const C=require('./chars.js').C;const Y=require('./systems.js');const SC=require('./scoring.js');const A=require('./actions.js');
 const B=require('../data/board.json');
-let bad=0;const t=(c,m)=>{if(!c){bad++;console.log('FALLO',m);}};
+let bad=0;const t=require('./anclas.js')(__filename,()=>{bad++;});
 const G=(o)=>{const S=newGame(Object.assign({players:4,seed:3,chars:27},o));S.start=0;T.begin(S);return S;};
 const S=G();
 // 4.1.1 / 4.1.2 PC = Personaje Revelado, NPC = no Revelado

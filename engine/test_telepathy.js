@@ -1,7 +1,7 @@
 'use strict';
 // Dossier Telepathic Rat — Telepathy: «Perform an Action with a Colocated Unhelmeted Human, ignoring Self-Preservation. May only perform Telepathy Actions.»
 const {newGame}=require('./state.js');const T=require('./turn.js');
-let bad=0;const t=(c,m)=>{if(!c){bad++;console.log('FALLO',m);}};
+let bad=0;const t=require('./anclas.js')(__filename,()=>{bad++;});
 const S=newGame({players:4,seed:3,chars:27});S.start=0;T.begin(S);
 const rat='Telepathic Rat',R=S.chars[rat];
 // montar la escena: el Rat es PC del jugador activo, con dos Humanos Colocated (uno con casco, uno sin casco) y un Peligro adyacente

@@ -2,7 +2,7 @@
 // Pruebas dirigidas, 5ª tanda: turno (15.x), Stationfall (16.x), variantes de 2 jugadores (17.2), 3 jugadores (17.3), 6+ (17.4/17.5), equipos (18)
 const {newGame}=require('./state.js');const T=require('./turn.js');const C=require('./chars.js').C;const SC=require('./scoring.js');const AB=require('./abilities.js');
 const {playGame}=require('./selfplay.js');const AI=require('./ai.js');const fs=require('fs');
-let bad=0;const t=(c,m)=>{if(!c){bad++;console.log('FALLO',m);}};
+let bad=0;const t=require('./anclas.js')(__filename,()=>{bad++;});
 const G=(o)=>{const S=newGame(Object.assign({players:4,seed:3,chars:27},o));S.start=S.start||0;T.begin(S);return S;};
 const model=new AI.Model(JSON.parse(fs.readFileSync('../models/easy.json')));
 const rnd0=(seed)=>{let x=seed;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296;};};

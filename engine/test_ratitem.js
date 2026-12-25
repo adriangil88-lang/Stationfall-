@@ -1,7 +1,7 @@
 'use strict';
 // Dossier Telepathic Rat — Character Type: Item (posible Pick Up/Give/Throw/Drop), My Precious, Annihilate/Escape como Item; Airlock 13.13.1 (Throw y Drag)
 const {newGame}=require('./state.js');const T=require('./turn.js');const SC=require('./scoring.js');const IC=require('./itemchars.js');const A=require('./actions.js');
-let bad=0;const t=(c,m)=>{if(!c){bad++;console.log('FALLO',m);}};
+let bad=0;const t=require('./anclas.js')(__filename,()=>{bad++;});
 const mk=()=>{const S=newGame({players:4,seed:3,chars:27});S.start=0;T.begin(S);return S;};
 const S=mk(),rat=S.chars['Telepathic Rat'],P=S.cur;
 const h=Object.keys(S.chars).find(n=>require('./chars.js').C[n].types.includes('human')&&!S.chars[n].pieces&&n!=='Telepathic Rat');

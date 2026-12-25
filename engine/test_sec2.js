@@ -1,7 +1,7 @@
 'use strict';
 // Regresión nacida de la mutación (audit/mutacion.sh): 13.6/13.7 Pods, 14.2 Jammers, 14.1 Hazard Suppression, 12.x Give con capacidad
 const {newGame}=require('./state.js');const T=require('./turn.js');const C=require('./chars.js').C;
-let bad=0;const t=(c,m)=>{if(!c){bad++;console.log('FALLO',m);}};
+let bad=0;const t=require('./anclas.js')(__filename,()=>{bad++;});
 const S=newGame({players:4,seed:3,chars:27});S.start=0;T.begin(S);
 const hs=Object.keys(S.chars).filter(n=>C[n].types.includes('human')&&!S.chars[n].pieces&&!['Daredevil','Stowaway'].includes(n));
 const [a,b]=hs;const A=S.chars[a];const B=S.chars[b];

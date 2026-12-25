@@ -1,7 +1,7 @@
 'use strict';
 // 12.11 Revive: Nanogel (token 2→1→suministro), 12.11.2 no se Revive a un Humano que volvería a quedar Down; Badge vs Armored (Dossier)
 const {newGame}=require('./state.js');const T=require('./turn.js');
-let bad=0;const t=(c,m)=>{if(!c){bad++;console.log('FALLO',m);}};
+let bad=0;const t=require('./anclas.js')(__filename,()=>{bad++;});
 const S=newGame({players:4,seed:3,chars:27});S.start=0;T.begin(S);
 const hs=Object.keys(S.chars).filter(n=>require('./chars.js').C[n].types.includes('human')&&!S.chars[n].pieces&&!['Daredevil'].includes(n));
 const [a,b,c2]=hs;const A=S.chars[a],B=S.chars[b],C=S.chars[c2];

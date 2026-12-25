@@ -1,7 +1,7 @@
 'use strict';
 // Poderes del Dossier que la 1.ª auditoría no cubría: Troubleshooter (Talk Them Through It), Legal (Fine Print), Stranger (Enigma)
 const {newGame}=require('./state.js');const T=require('./turn.js');const AB=require('./abilities.js');const SC=require('./scoring.js');
-let bad=0;const t=(c,m)=>{if(!c){bad++;console.log('FALLO',m);}};
+let bad=0;const t=require('./anclas.js')(__filename,()=>{bad++;});
 const mk=()=>{const S=newGame({players:4,seed:7,chars:27});S.start=0;T.begin(S);return S;};
 // --- Talk Them Through It
 {const S=mk(),P=S.cur,tb=S.chars.Troubleshooter;tb.pc=P;S.players[P].pcName='Troubleshooter';tb.state='live';

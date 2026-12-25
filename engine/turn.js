@@ -360,4 +360,4 @@ function nextPlayer(S){
   if(!S.over)begin(S);
 }
 function start(S){S.start=S.start||0;S.turn=0;begin(S);}
-module.exports={resolveMarker,revealBC,begin:start,getDecision,apply,conspirators,isConsp,pcOf,endMinute,revealOptions};
+module.exports={resolve,resolveMarker,revealBC,begin:start,getDecision,apply,conspirators,isConsp,pcOf,endMinute,revealOptions};

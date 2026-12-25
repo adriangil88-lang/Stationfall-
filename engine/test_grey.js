@@ -2,7 +2,7 @@
 // Dossier Billionaire — Rich: «Cannot be Bribed. When Activated, you may use a grey Bribe instead of your own. Grey Bribes only score if Billionaire Escapes.»
 // Quirk: «Grey Bribes can only be used if they are still on the Billionaire's card». Hollow Promises: «Upon Reveal gain and/or return all three Grey Bribe tokens.»
 const {newGame}=require('./state.js');const T=require('./turn.js');const SC=require('./scoring.js');
-let bad=0;const t=(c,m)=>{if(!c){bad++;console.log('FALLO',m);}};
+let bad=0;const t=require('./anclas.js')(__filename,()=>{bad++;});
 const S=newGame({players:4,seed:5,chars:27});S.start=0;T.begin(S);
 const P=S.cur,bl=S.chars.Billionaire;
 t(bl.grey===3,'Billionaire empieza con 3 Bribes grises: '+bl.grey);

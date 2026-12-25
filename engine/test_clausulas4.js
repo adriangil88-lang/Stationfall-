@@ -3,7 +3,7 @@
 // Pruebas dirigidas, 4ª tanda: preparación (2.x), jugadores (3.x), Personajes (4.x), Secciones (5.x), Peligros (6.x), Estado (7.x), turno (15.x), Stationfall (16.x), variantes (17.x, 18.x)
 const {newGame}=require('./state.js');const T=require('./turn.js');const C=require('./chars.js').C;const A=require('./actions.js');const Y=require('./systems.js');const AB=require('./abilities.js');const SC=require('./scoring.js');
 const B=require('../data/board.json');
-let bad=0;const t=(c,m)=>{if(!c){bad++;console.log('FALLO',m);}};
+let bad=0;const t=require('./anclas.js')(__filename,()=>{bad++;});
 const G=(o)=>{const S=newGame(Object.assign({players:4,seed:3,chars:27},o));S.start=S.start||0;T.begin(S);return S;};
 { // 2.x preparación
   const S=G();

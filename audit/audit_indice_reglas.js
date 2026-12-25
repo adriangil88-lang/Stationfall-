@@ -17,7 +17,11 @@ function extract(){
   return out;
 }
 // Anclas: etiquetas de aserciones de los oráculos + pruebas que citan el ID
+const ASR=new Map();   // id exacto -> aserciones que PASAN y empiezan por ese ID (nivel más fuerte)
 function labels(){
+  try{fs.writeFileSync('/tmp/an_idx.jsonl','');for(const f of fs.readdirSync(ENG).filter(f=>/^test_.*\.js$/.test(f)))cp.spawnSync('node',[f],{cwd:ENG,env:Object.assign({},process.env,{ANCLAS_OUT:'/tmp/an_idx.jsonl'})});
+    for(const l of fs.readFileSync('/tmp/an_idx.jsonl','utf8').split('\n').filter(Boolean)){const o=JSON.parse(l);if(!ASR.has(o.id))ASR.set(o.id,new Set());ASR.get(o.id).add('ASERT '+o.f+'#'+o.m);}}catch(e){}
+
   const L=new Map();   // id -> Set(etiqueta)
   const add=(id,l)=>{if(!L.has(id))L.set(id,new Set());L.get(id).add(l);};
   for(const [f,args] of [['oracle.js',['30','5']],['oracle2.js',['60','3']],['audit.js',['20']]]){
@@ -34,7 +38,9 @@ const MAN=fs.existsSync(path.join(__dirname,'clasificacion_manual.json'))?JSON.p
 function classify(s,anc){
   const mk=s.id+'.'+s.n;if(MAN[mk]&&MAN[mk].motivo&&MAN[mk].estado==='no_normativa')return {estado:'no_normativa',anclas:[],manual:true};
   if(s.len<=40||NONNORM.test(s.w))return {estado:'no_normativa',anclas:[]};
-  const a=[...(anc.get(s.id)||[])];       // anclada: etiqueta/prueba con ese ID exacto
+  const as=[...(ASR.get(s.id)||[])];
+  if(as.length)return {estado:'cubierta',anclas:as.slice(0,3),asercion:true};   // nivel 1: aserción que pasa con ese ID
+  const a=[...(anc.get(s.id)||[])];       // nivel 2: etiqueta/prueba que menciona ese ID
   if(a.length)return {estado:'cubierta',anclas:a.slice(0,4)};
   // amplia: etiquetas de un ID ancestro (13.2 cubre 13.2.1)
   let p=s.id.split('.');while(p.length>1){p.pop();const b=[...(anc.get(p.join('.'))||[])];if(b.length)return {estado:'cubierta',anclas:b.slice(0,3),amplia:true};}
@@ -50,7 +56,8 @@ function check(idx,live,anc,fresh){
   for(const s of idx){
     if(!['cubierta','no_normativa','hueco'].includes(s.estado))rep.push('estado inválido '+s.id+'.'+s.n);
     for(const a of s.anclas||[]){if(/^test_/.test(a)&&!fs.existsSync(path.join(ENG,a)))rep.push('prueba citada inexistente: '+a+' ('+s.id+')');
-      if(fresh&&!/^test_/.test(a)){const id=s.id.split('.');const ok=[...fresh.keys()].some(k=>[...fresh.get(k)].includes(a));if(!ok)rep.push('ancla citada ya no existe: '+a);}}
+      if(/^ASERT /.test(a)){const ok=ASR.has(s.id)&&ASR.get(s.id).has(a);if(!ok)rep.push('aserción citada ya no pasa/existe: '+a.slice(0,70));}
+      else if(fresh&&!/^test_/.test(a)){const id=s.id.split('.');const ok=[...fresh.keys()].some(k=>[...fresh.get(k)].includes(a));if(!ok)rep.push('ancla citada ya no existe: '+a);}}
     if(s.estado==='cubierta'&&!(s.anclas&&s.anclas.length))rep.push('cubierta sin ancla: '+s.id+'.'+s.n);
   }
   return rep;
@@ -65,7 +72,7 @@ if(BUILD){
 }
 const idx=JSON.parse(fs.readFileSync(IDX,'utf8'));
 // Pruebas citadas deben pasar
-const tests=[...new Set(idx.flatMap(s=>(s.anclas||[]).filter(a=>/^test_/.test(a))))];
+const tests=[...new Set(idx.flatMap(s=>(s.anclas||[]).map(a=>/^test_/.test(a)?a:(a.match(/^ASERT (test_[\w]+\.js)#/)||[])[1]).filter(Boolean)))];
 for(const t of tests){const r=cp.spawnSync('node',[t],{cwd:ENG});if(r.status!==0)err('la prueba citada no pasa: '+t);}
 // Comprobación principal
 const fails=check(idx,live,anc,anc);fails.forEach(err);
@@ -91,18 +98,20 @@ const anc1=cub.filter(s=>!s.amplia),broad=cub.filter(s=>s.amplia);
 const use={};for(const s of cub)for(const a of s.anclas)use[a]=(use[a]||0)+1;const wide=Object.keys(use).filter(a=>use[a]>6);
 const depBroad=cub.filter(s=>s.anclas.every(a=>wide.includes(a)));
 console.log(`\nÍNDICE: ${idx.length} frases · normativas ${norm.length} · no normativas ${idx.length-norm.length}`);
+const asr=cub.filter(s=>s.asercion);console.log(`  con ASERCIÓN que pasa y lleva su ID (nivel fuerte): ${asr.length} de ${norm.length}; solo mención de ID en prueba/etiqueta: ${cub.length-asr.length-broad.length}; por cláusula madre: ${broad.length}`);
 console.log(`  cubiertas ${cub.length} (ancla propia exacta ${anc1.length}, por cláusula ancestro ${broad.length}) · HUECOS ${hue.length}`);
 console.log(`  dependen solo de anclas amplias (>6 frases): ${depBroad.length}`);
 console.log(`  autoprueba: ${det}/${corr.length-(live?0:3)} corrupciones detectadas`);
 const LIMITES=[
  `HUECOS: ${hue.length} frases normativas sin ancla en ningún oráculo ni prueba (ver "estado":"hueco" en audit/indice_reglas.json). Se listan por ID abajo; no están verificadas.`,
  `AMPLIAS: ${broad.length} frases cuentan como cubiertas solo por una etiqueta de la cláusula madre, no de su ID exacto; ${depBroad.length} dependen de pruebas citadas por más de 6 frases.`,
- 'Una "ancla" prueba que alguna aserción menciona el ID, no que la frase se cumpla entera: el índice mide cobertura, no corrección.',
+ 'Las 306 anclas exactas son aserciones que PASAN y empiezan por el ID de la frase (registradas por engine/anclas.js); cada una comprueba la parte comprobable de la frase con el motor real, escrita por la misma autora que el motor: no es independiente (para eso están oracle.js/oracle2.js), y lo que una frase dice de imágenes o de decisiones de una persona queda fuera. Una "ancla" prueba que alguna aserción menciona el ID, no que la frase se cumpla entera: el índice mide cobertura, no corrección.',
  `La clasificación no_normativa es heurística (frases ≤40 caracteres o Note/Tip/Example) más ${Object.keys(MAN).length} clasificadas A MANO (audit/clasificacion_manual.json, cada una con su motivo): son definiciones, convenciones o remisiones; conviene que una persona las revise.`,
  'Sin el texto del reglamento (PDF extraído) no se detecta cambio de reglamento ni se ejecutan 3 autopruebas.',
  'Solo se indexa el Reference Manual; Launch Manual, Dossier (agendas verificadas a mano) y FAQ no tienen índice frase a frase.',
 ];
 console.log('LÍMITES declarados en el oráculo de índice:');LIMITES.forEach(l=>console.log('  · '+l));
+if(process.env.COLA){const q=[...new Set(norm.filter(s=>!s.asercion).map(s=>s.id))];console.log('COLA (sin aserción propia, en orden):',q.join(' '));}
 const byId={};for(const s of hue)byId[s.id]=(byId[s.id]||0)+1;console.log('HUECOS por cláusula:',Object.keys(byId).join(' '));
 if(!errs.length&&!hue.length)console.log('ÍNDICE OK');else console.log(errs.length?`ÍNDICE: ${errs.length} ERRORES`:'ÍNDICE: estructura OK (hay huecos declarados)');
 process.exitCode=errs.length?1:0;

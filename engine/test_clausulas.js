@@ -1,7 +1,7 @@
 'use strict';
 // Pruebas dirigidas por frase del Reference Manual (huecos del índice audit/indice_reglas.json). Cada bloque cita su cláusula: 13.1, 13.3 …
 const {newGame}=require('./state.js');const T=require('./turn.js');const C=require('./chars.js').C;const SA=require('./sectionactions.js');
-let bad=0;const t=(c,m)=>{if(!c){bad++;console.log('FALLO',m);}};
+let bad=0;const t=require('./anclas.js')(__filename,()=>{bad++;});
 function fresh(seed){const S=newGame({players:4,seed:seed||3,chars:27});S.start=0;T.begin(S);
   const hs=Object.keys(S.chars).filter(n=>C[n].types.includes('human')&&!S.chars[n].pieces&&!['Daredevil','Stowaway'].includes(n));
   for(const x of Object.values(S.chars)){if(x.at!=='off')x.at='Aft Hub';}
