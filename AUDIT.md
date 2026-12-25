@@ -126,3 +126,5 @@ Nuevas pruebas por frase: `test_clausulas4.js` (preparación, jugadores, Seccion
 
 ## Liga de autojuego (2026-12-25, noche)
 - `engine/league.js` (reanudable): aprendiz contra un pool que crece con sus versiones anteriores + rivales fijos (hard pasivo, greedy, modelos activos); REINFORCE con base móvil + bonus de entropía (ENT) + mejora por búsqueda (EIFRAC, política hacia la distribución de rollouts; nivel interno `search` en ai.js). 15 rondas (~2000 partidas): sin mejora sobre el medio actual (12,5% vs 17,5% de victorias frente a 3 difíciles; ~1,3 acciones/partida). No adoptado; declarado como límite en `l-ia`.
+
+- Liga larga (36 rondas ≈ 5000 partidas) + control de 300 partidas vs 3 difíciles: aprendiz 16,7% victorias / 0,97 pts / 1,0 acciones; medio actual 18,0% / 1,06 / 1,1. Sin mejora → detenido según el criterio previo; no se adoptó. Siguen vigentes los modelos fácil/medio/difícil anteriores.
