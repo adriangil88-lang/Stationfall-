@@ -40,7 +40,7 @@ const onReveal={
   trojanHorse(S,p,n){const opts=Object.values(S.chars).filter(o=>o.name!==n&&!o.mesosphere&&o.state!=='escaped'&&o.state!=='annihilated'&&(o.data.includes('Evidence')||o.data.includes('XSecret'))&&!o.data.includes('Digital Assistant')&&require('./actions.js').canHoldData(S,o.name)).map(o=>o.name);
     if(opts.length)push(S,{kind:'choice',id:'trojan',player:p,text:'Trojan Horse: Copy Digital Assistant to an Unescaped Character Possessing Evidence or X-Secret',options:opts});},
   haywire(S,p,n){grant(S,p,n,'Bludgeon');},
-  hollowPromises(S,p,n){S.chars[n].grey=3;push(S,{kind:'notice',id:'info',player:p,text:'Hollow Promises: Billionaire has all three grey Bribes again.'});},
+  hollowPromises(S,p,n){S.chars[n].grey=3;for(const o of Object.values(S.chars))if(o.bribesOn)o.bribesOn=o.bribesOn.filter(x=>x!=='G');   /* Dossier: «gain and/or return all three Grey Bribe tokens» */ push(S,{kind:'notice',id:'info',player:p,text:'Hollow Promises: Billionaire has all three grey Bribes again.'});},
   missionFirst(S,p,n){S.players[p].cubes+=S.betrayal[p]||0;S.betrayal[p]=0;},
   goGoGo(S,p,n){const CL=require('./clones.js'),c=S.chars[n];const q=CL.livePieces(c);if(q.length){CL.swapTo(c,q[0]);S.revealAct={name:n,p,queue:q};}},
   zipGun(S,p,n){grant(S,p,n,'Gun');},
@@ -90,12 +90,13 @@ const handlers=Object.assign({},require('./projx.js').H,{
       if(mine&&Object.keys(c.infl).every(k=>+k===P.id||c.infl[k]<=mine))SA.becomeSuspect(S,P.id);}},
   shapeshift(S,q,ch){const a=S.chars[q.data.n],b=S.chars[ch];
     [a.at,b.at]=[b.at,a.at];
-    {const AXe=require('./actions.js');AXe.enterEffects(S,a.name);AXe.enterEffects(S,b.name);require('./systems.js').applyHazards(S);} // both moved: entry effects and Hazards (6.1)
     const ia=a.items.filter(i=>!i.endsWith('!')),ib=b.items.filter(i=>!i.endsWith('!'));
     a.items=a.items.filter(i=>i.endsWith('!')).concat(ib);b.items=b.items.filter(i=>i.endsWith('!')).concat(ia);
     // Bribes swap too
     const ba=a.bribesOn||[];a.bribesOn=b.bribesOn||[];b.bribesOn=ba;
-    for(const c of [a,b]){const lim=A.itemLimit(S,c.name);while(c.items.length>lim){const d=c.items.find(i=>!i.endsWith('!'));c.items.splice(c.items.indexOf(d),1);S.sections[c.at].items.push(d);}}},
+    for(const c of [a,b]){const lim=A.itemLimit(S,c.name);while(c.items.length>lim){const d=c.items.find(i=>!i.endsWith('!'));c.items.splice(c.items.indexOf(d),1);S.sections[c.at].items.push(d);}}
+    {const AXe=require('./actions.js');AXe.enterEffects(S,a.name);AXe.enterEffects(S,b.name);} // both moved: entry effects, DESPUÉS de intercambiar las Posesiones (contaminar aplica Peligros 6.1 con el Helmet ya cambiado)
+    require('./systems.js').applyHazards(S);},   // 6.1 de nuevo tras intercambiar las Posesiones: un Helmet cambiado de manos cuenta (hallazgo oráculo #1 seed 34)
   homework(S,q,ch){if(ch==='(skip)')return;
     const P=S.players[q.player];const R=require('./turn.js');R.revealBC&&R.revealBC(S,q.player,ch);S.revealAct={name:String(ch).split('~')[0],p:q.player};},
 });

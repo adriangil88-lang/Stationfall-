@@ -17,6 +17,7 @@ function setupCharacterTokens(S){
     S.extraCorr.push([name,attach]);if(lock){S.sections[name].locked[attach]=true;S.sections[attach].locked[name]=true;}};
   if(has('Billionaire'))sec('Security Station').items.push('Fletcher');
   if(has('Botanist'))sec('Hydroponics').items.push('Fang Moss');
+  if(has('Telepathic Rat'))sec('Bio Lab').items.push('Telepathic Rat');   // Item-Character (Dossier): empieza en Bio Lab y se puede Poseer
   if(has('Daredevil'))sec('Physics Lab').items.push('Rocket Wings');
   if(has('Boarder'))S.rescueShip=true;
   if(has('Colonel'))addPod('Panic Pod',3,'Quarters',['Gun'],true);
@@ -42,7 +43,7 @@ function newGame(opts={}){
   names.forEach((nm,i)=>{
     const c=C[nm];
     S.chars[nm]={name:nm,at:c.start,state:c.startsDown?'down':'live',revealed:false,pc:null,
-      infl:{},cubesBetrayal:0,items:[...(c.items||[])],data:[...(c.data||[])],contaminated:!!c.contaminated,
+      infl:{},grey:(c.greyBribes||0),cubesBetrayal:0,items:[...(c.items||[])],data:[...(c.data||[])],contaminated:!!c.contaminated,
       exhausted:false,activation:0,order:i};
     if(c.clones)require('./clones.js').setup(S,S.chars[nm],c.clones);
     if(c.starts)require('./clones.js').setup(S,S.chars[nm],c.starts,c.items); // Drones: 2 pieces, each with an Integral Bludgeon

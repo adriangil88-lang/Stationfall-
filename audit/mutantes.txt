@@ -1,0 +1,8 @@
+actions.js	o.items.length<itemLimit(S,o.name)&&!it.endsWith('!'))out.push({kind:'give'	true&&!it.endsWith('!'))out.push({kind:'give'
+actions.js	else if(hasGun&&!isType(o.name,'item'))	else if(hasGun)
+actions.js	if(!again)out.push({kind:'revive'	out.push({kind:'revive'
+actions.js	if(S.selfPresOff||!t||!t.hazard)return true;	if(true)return true;
+sectionactions.js	if(!S.abandon&&!occ.some(c=>hasDA(S,c)))return false;	
+sectionactions.js	const occ=podOccupants(S,pod);if(!occ.length)return false;	const occ=podOccupants(S,pod);
+sectionactions.js	if(S.power==='normal'||S.jammers)out.push({kind:'section',act:'Jammers'	out.push({kind:'section',act:'Jammers'
+sectionactions.js	sec.hazard&&sn!=='Outer Space')	sec.hazard)

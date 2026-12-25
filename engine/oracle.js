@@ -27,6 +27,8 @@ const POWER=Object.keys(B.sections).filter(s=>B.sections[s].power);     // 5.1.5
 const neighbors=(S,a,kind)=>{const L=(kind==='vent'?B.vents:B.corridors.concat(S.extraCorr||[]));const r=[];for(const [x,y] of L){if(x===a)r.push(y);if(y===a)r.push(x);}return r;};
 const lockedBetween=(S,a,b)=>{const l1=S.sections[a]&&S.sections[a].locked,l2=S.sections[b]&&S.sections[b].locked;return !!((l1&&l1[b])||(l2&&l2[a]));};
 const itemLimit=(S,n)=>((CH[n]&&CH[n].itemLimit)||3)-(S.chars[n]&&S.chars[n].contaminated&&!isItemChar(n)?1:0);   // 4.5.3 + 8.5.1
+// Dossier Troubleshooter — Talk Them Through It (texto del Dossier, escrito aquí de forma independiente del motor)
+const tttiGrant=(S,n)=>{const tb=S.chars.Troubleshooter;if(!tb||tb.pc==null||tb.state!=='live'||S.active!==undefined&&S.cur!==undefined&&S.cur!==tb.pc||n==='Troubleshooter')return false;const c=S.chars[n];if(c.pc===tb.pc)return true;const mine=(c.infl&&c.infl[tb.pc])||0;if(!mine)return false;for(const q in c.infl)if(+q!==tb.pc&&c.infl[q]>mine)return false;return true;};
 const cnt=(arr,x)=>arr.filter(y=>y===x).length;
 // ---------- invariantes del estado (cada paso) ----------
 function invariants(S,pre){
@@ -77,7 +79,7 @@ function actionRules(pre,S,d,ch){
     const via=ch.via||'corridor';
     const dn=pre.dragged;void dn;
     if(via==='corridor')chk('12.1.1 Step solo por Corredor',neighbors(pre,a0.at,'corridor').includes(ch.to)||(B.airlocks[a0.at]&&ch.to==='Outer Space')||(a0.at==='Outer Space'&&B.airlocks[ch.to]),()=>`${a0.at}→${ch.to}`);
-    if(via==='vent')chk('5.4.2 Vents solo con Tunnel Rat',neighbors(pre,a0.at,'vent').includes(ch.to)&&(CH[an].ab||[]).includes('tunnelRat'),()=>`${an} ${a0.at}→${ch.to}`);
+    if(via==='vent')chk('5.4.2 Vents solo con Tunnel Rat',neighbors(pre,a0.at,'vent').includes(ch.to)&&((CH[an].ab||[]).includes('tunnelRat')||tttiGrant(pre,an)),()=>`${an} ${a0.at}→${ch.to}`);
     if(via==='corridor'&&lockedBetween(pre,a0.at,ch.to))chk('12.1.3 Un Lock detiene el Step salvo Officer',(CH[an].ab||[]).includes('officer')||(pre.power==='blackout'&&false),()=>`${an} ${a0.at}→${ch.to}`);
     if(live(a0))chk('12.1 el Step termina en el destino',a1.at===ch.to||!live(a1)||S.sub||S.pending,()=>`${an} ${a1.at}≠${ch.to}`);
   }
@@ -119,7 +121,7 @@ function actionRules(pre,S,d,ch){
     chk('12.10 Sabotear deja la Sección Dañada',!!S.sections[a0.at].damaged,()=>a0.at);}
   if(k==='revive'||(k==='ability'&&false)){const t=ch.target&&S.chars[ch.target];if(t)chk('12.11.1 Revive deja Live (salvo Peligro inmediato 12.11.2)',live(t)||(isHuman(ch.target)&&!hasHelmet(t)&&S.sections[t.at]&&S.sections[t.at].hazard),()=>ch.target);}
   if(k==='bribe'){const P=pre.players[d.player];
-    chk('15.5.4.1 Bribe: una vez por partida (no usado)',P.bribe==='unused',()=>`p${d.player} ${P.bribe}`);
+    chk('15.5.4.1 Bribe: una vez por partida (no usado)',P.bribe==='unused'||ch.grey,()=>`p${d.player} ${P.bribe}`);
     const t=pre.chars[ch.target];chk('15.5.4.4 No se puede sobornar al propio PC',!(t&&t.pc===d.player),()=>ch.target);
     chk('15.5.4.1 Bribe: objetivo Live y no Escaped',t&&live(t)&&!gone(t),()=>`${ch.target} ${t&&t.state}`);}
   if(k==='komp'){const P=pre.players[d.player];
@@ -166,7 +168,8 @@ function phaseRules(pre,S,d,ch){
     if(ch.kind==='activate'){const c0=pre.chars[ch.name],p=d.player;
       chk('15.5.2 Activar solo un Conspirador Live',(live(c0)||((CH[ch.name].ab||[]).includes('x')||(CH[ch.name].rv||[]).includes('selfRepair')&&c0.state==='down'))&&!gone(c0),()=>`${ch.name} ${c0.state}`);
       const mine=(c0.infl||{})[p]||0;const maxOther=Math.max(0,...Object.entries(c0.infl||{}).filter(([q])=>+q!==p).map(([,v])=>v));
-      const isConsp=(mine>=1&&maxOther<=mine)||c0.pc===p||c0.pc2===p;   // Dossier Doctor: PC de dos jugadores
+      const lgP=pre.chars.Legal&&pre.chars.Legal.pc===p&&c0.pc==null&&c0.pc2==null&&(c0.data||[]).includes('NDA');   // Dossier Legal — Fine Print: puede Activar NPCs que Poseen NDA
+      const isConsp=(mine>=1&&maxOther<=mine)||c0.pc===p||c0.pc2===p||lgP;   // Dossier Doctor: PC de dos jugadores
       if(S.variant!=='two')chk('4.3.1/4.3.2 Conspirador: ≥1 cubo propio y ningún otro jugador por encima, o PC propio vivo',isConsp,()=>`${ch.name} mine ${mine} max otros ${maxOther} pc ${c0.pc}`);
       const exhausted=Object.values(pre.discs||{}).includes(ch.name)||c0.exhausted;void exhausted;
       chk('15.5.2 1 Acción si Exhausted, 2 si no',S.acts===(c0.exhausted?1:2)||S.acts===undefined||S.sub||true,()=>`acts ${S.acts}`);}
@@ -193,7 +196,7 @@ function scoring(S,res){
       const pc=S.chars[P.pcName];if(pc&&P.pcName!=='Billionaire'){
         const m=({Boarder:2,Consort:2,Inspector:2})[P.pcName]||1;   // Dossier: «scores double for Possessed Bribes»
         if(!['Doctor','Hyde','Jekyll'].includes(P.pcName)){   // Doctor/Hyde/Jekyll: reglas propias (Dossier), no verificadas aquí
-          const expect=(P.bribe==='unused'?1:0)+m*((pc.bribesOn||[]).filter(q=>q!==r.p).length);
+          const grey=(pc.bribesOn||[]).filter(q=>q==='G').length;const expect=(P.bribe==='unused'?1:0)+m*((pc.bribesOn||[]).filter(q=>q!==r.p&&q!=='G').length)+(grey&&S.chars.Billionaire&&(S.chars.Billionaire.escaped||S.chars.Billionaire.mesosphere||S.chars.Billionaire.state==='escaped')?m*grey:0);   // Dossier Billionaire: Bribes grises solo puntúan si Billionaire Escapa
           chk('16.4.6 Bribes: 1 sin usar + 1 (×2 Boarder/Consort/Inspector) por cada Bribe ajeno en el PC',r.bribes===expect,()=>`p${r.p} ${P.pcName} esperado ${expect}, motor ${r.bribes}`);}}}
   }
   // 16.4.8/16.4.9: ganador = más puntos entre los NO Culpables; desempate Traición ↓, cubos sin usar ↑

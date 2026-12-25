@@ -111,10 +111,12 @@ function basicActions0(S,n,abil={}){
       else if(hasGun&&!isType(o.name,'item'))out.push({kind:'attack',target:o.name,with:'Gun'});
       else if(hasBl&&!armored&&!fast&&!pk&&(isType(o.name,'robot')||(isType(o.name,'human')&&!helmeted(S,o.name)))&&!(isType(o.name,'item')))out.push({kind:'attack',target:o.name,with:'Bludgeon'});
       if(AB.has(S,n,'brutal')&&hasBl&&!armored&&!fast&&isType(o.name,'human')&&helmeted(S,o.name))out.push({kind:'attack',target:o.name,with:'Bludgeon',brutal:true});
-      const robOk=!AB.has(S,o.name,'pride')&&!(armored&&!hasGun&&hasBl); // Pride: cannot be Robbed; Armored: not Robbed by Bludgeon
+      const robOk=!AB.has(S,o.name,'pride')&&!(armored&&!gunLike&&hasBl); // Pride: cannot be Robbed; Armored: not Robbed by Bludgeon
       if(robOk&&(gunLike||(hasBl&&(isType(o.name,'robot')||(isType(o.name,'human')&&!helmeted(S,o.name))))))out.push({kind:'rob',target:o.name,with:gunLike?'Gun':'Bludgeon'});
     }
-    if(o.state==='down'&&has(S,n,'Nanogel')&&(isType(o.name,'human')||isType(o.name,'robot')))out.push({kind:'revive',target:o.name});
+    if(o.state==='down'&&c.items.some(i=>/^Nanogel/.test(i))&&(isType(o.name,'human')||isType(o.name,'robot'))){   // 12.11.1: Nanogel (token a 2 o a 1 usos)
+      const again=isType(o.name,'human')&&!helmeted(S,o.name)&&sec.hazard&&!require('./abilities.js').has(S,o.name,'adrenaline');   // 12.11.2: no se Revive a un Humano que volvería a quedar Down
+      if(!again)out.push({kind:'revive',target:o.name});}
   }
   if((hasGun||hasBl)&&!sec.damaged&&c.at!=='Outer Space'&&!require('./abilities.js').has(S,n,'peacekeeper')&&!(c.at==='Reactor'&&!hasGun&&hasBl&&S.reactorToken))out.push({kind:'sabotage'});
   // 12.6 Copy / 12.7 Delete / 12.9 Rob Data. Characters Possessing NDA may not Copy, Delete, Deliver or be Robbed of Data.
@@ -151,7 +153,9 @@ function applyBasic0(S,n,a,p){
      if(a.item&&cand.includes(a.item)&&c.items.length<itemLimit(S,n)){takeItem(t.items,a.item);c.items.push(a.item);}break;}
    case 'sabotage': require('./systems.js').damage(S,c.at);break; // 5.1.4/7.2: via damage() so Power Status and Vault X update
    case 'revive': {S.chars[a.target].state='live';if(n==='Medical'&&isType(a.target,'human'))S.medTracker=(S.medTracker||0)+1;
-     const g=c.items.findIndex(i=>i==='Nanogel');if(g>=0)c.items.splice(g,1);break;}
+     const g2=c.items.indexOf('Nanogel2');if(g2>=0)c.items[g2]='Nanogel';   // 12.11.1: el token pasa de 2 a 1
+     else{const g=c.items.findIndex(i=>i==='Nanogel');if(g>=0)c.items.splice(g,1);}   // ya estaba en 1: vuelve al suministro
+     break;}
    case 'copy': S.chars[a.to].data.push(a.data);break;
    case 'delete': c.data.splice(c.data.indexOf(a.data),1);break;
    case 'robdata': c.data.push(a.data);break;

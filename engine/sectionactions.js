@@ -120,8 +120,11 @@ function sectionActions(S,n,abil={}){
   // Airlock 13.13
   if(c.at==='Outer Space'||(d.airlock)){
     const dir=BOARD.airlocks[c.at];
-    if(c.at==='Outer Space'){ for(const a of Object.keys(BOARD.airlocks))if(BOARD.airlocks[a]==='both'&&!S.sections[a].damaged)push('Airlock',{dir:'in',to:a}); }
-    else if((dir==='out'||dir==='both')&&undamaged)push('Airlock',{dir:'out',to:'Outer Space'}); // 5.1.4 a Damaged Section's Action is disabled
+    const dragPick=()=>S.dragged?[]:Object.values(S.chars).filter(o=>o.name!==n&&o.at===c.at&&o.state==='down'&&!o.mesosphere&&!o.pieces).map(o=>o.name);   // 13.13.1 / 12.1.2: Drag como parte del Step (una vez por turno)
+    const throwable=c.items.filter(i=>!/!$/.test(i));                                                                                                      // 13.13.1 / 12.5.3: Throw por el Airlock (no Integral)
+    if(c.at==='Outer Space'){ for(const a of Object.keys(BOARD.airlocks))if(BOARD.airlocks[a]==='both'&&!S.sections[a].damaged){push('Airlock',{dir:'in',to:a});for(const dn of dragPick())push('Airlock',{dir:'in',to:a,drag:dn});for(const it of new Set(throwable))push('Airlock',{dir:'throw',to:a,item:it});} }
+    else if((dir==='out'||dir==='both')&&undamaged){push('Airlock',{dir:'out',to:'Outer Space'}); // 5.1.4 a Damaged Section's Action is disabled
+      for(const dn of dragPick())push('Airlock',{dir:'out',to:'Outer Space',drag:dn});for(const it of new Set(throwable))push('Airlock',{dir:'throw',to:'Outer Space',item:it});}
     if(d.airlock&&(undamaged||c.at==='Outer Space'))for(const o of Object.values(S.chars))if(o.at===c.at&&o.state==='down'&&o.name!==n)push('Airlock',{dir:'eject',target:o.name});
   }
   return out;
@@ -171,8 +174,9 @@ function applySection(S,n,a,p){
    case 'Lockdown': require('./effects.js').push(S,{kind:'choice',id:'lockdown',player:p,text:'Lockdown: add, move or remove a Lock on any Corridor',options:['add','move','remove'],data:{step:0}});break;
    case 'TimedLaunch': S.markers.push({type:'launch',player:p,pod:a.pod,placed:S.minute});break;
    case 'Airlock':
-     if(a.dir==='out'){c.at='Outer Space';A.enterEffects(S,n);}
-     else if(a.dir==='in'){c.at=a.to;A.enterEffects(S,n);}
+     if(a.dir==='throw'){const k=c.items.indexOf(a.item);if(k>=0){c.items.splice(k,1);S.sections[a.to].items.push(a.item);}}   // 13.13.1 Throw
+     else if(a.dir==='out'||a.dir==='in'){const to=a.dir==='out'?'Outer Space':a.to;
+       if(a.drag){S.chars[a.drag].at=to;S.dragged=true;}c.at=to;A.enterEffects(S,n);if(a.drag)A.enterEffects(S,a.drag);}
      else if(a.dir==='eject'){S.chars[a.target].at='Outer Space';}
      break;
   }

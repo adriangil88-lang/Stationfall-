@@ -67,3 +67,26 @@ Fallos reales adicionales corregidos:
 5. Aniquilar (Pod Dañado lanzado, Outer Space por detonación, Mesosphere) dejaba los Ítems en el Personaje Aniquilado (4.6.5.1 los elimina del juego).
 6. Un Bludgeon permitía Robar (12.9.1) a Personajes sin casco que no son Humanos ni Robots (p. ej. Telepathic Rat, tipo Item); ahora solo Robot o Humano sin casco.
 Falsos positivos añadidos: Hacker/AI (Acciones de Consola desde cualquier Sección), Self-Repair del Cyborg (se activa estando Down), Digital Assistant concede Officer, Timed Launch en Pod Dañado (5.5.4), Recoger/Copiar con piezas múltiples (Drones, Maintenance Clones).
+
+## Auditoría profunda #2 — oráculo independiente `engine/oracle2.js` (2026-12-25)
+Modelo sombra escrito solo desde el texto del reglamento y el Dossier (no importa `turn.js` ni `actions.js`). Compara el estado exacto tras cada acción básica y el CONJUNTO de opciones ofrecido (ilegales ofrecidas / legales no ofrecidas): Step, Pick Up, Drop, Give, Throw, Attack, Rob, Revive, Sabotage, Delete y, desde esta ronda, las Acciones de Sección y de Consola (13.x/14.x). Uso: `node oracle2.js [partidas] [semilla] [jugadores]`. Última ronda: 0 violaciones en semillas 3, 7, 8, 21, 34, 55, 90 (300–500 partidas cada una).
+Los LÍMITES (l1–l14) y las DUDAS (d1–d7, cada una con prueba que pasa y una pregunta para una persona) están DENTRO del propio oráculo y se imprimen en cada ejecución.
+
+**Fallos reales del motor encontrados y corregidos** (cada uno con prueba de regresión en `run_all_tests.sh`):
+1. Telepatía de la Rata no implementada (actuaba como sí misma) → `test_telepathy.js`.
+2. Sobornos grises de Billionaire (uso y puntuación) no implementados → `test_grey.js`.
+3. Talk Them Through It (Troubleshooter), Fine Print (Legal) y Enigma (Stranger) no implementados → `test_powers.js`.
+4. La Rata como Objeto poseíble (Pick Up/Give/Throw/Drop, My Precious) → `engine/itemchars.js`, `test_ratitem.js`.
+5. Airlock: faltaban Throw y Drag (13.13.1) → `test_ratitem.js`.
+6. Revive nunca funcionaba con Nanogel2 (ficha de preparación), y no respetaba 12.11.2 → `test_revive.js`.
+7. Rob del Badge de Inspector bloqueado por Armored si llevaba Bludgeon → `test_revive.js`.
+8. Shapeshift Switch (Consort): los Peligros (6.1) se evaluaban antes de intercambiar las Posesiones (un Helmet cambiado de manos no contaba) y la Contaminación de Bio Lab disparaba los Peligros a mitad del intercambio. Hallado por el oráculo #1 (semilla 34), corregido → `test_clausulas3.js`.
+9. Dos falsos positivos del modelo corregidos en el oráculo (Transmit no se limita por 9.2; NDA no prohíbe Transmit, solo Copy/Delete/Deliver/Robbed).
+
+**Mutación del motor** (`audit/mutacion.sh` + `audit/mutantes.txt`, tabulador como separador): 14 mutantes. Matan el oráculo #2: Drop/Throw/Pick Up de Integral, Armored, Give sin capacidad (con más partidas). Matan `test_sec2.js` (nacido de esta mutación): Pod sin Abandon Ship, Pod vacío, Jammers con energía no normal, Blackout y Consola. Sobreviven y quedan declarados: Autopreservación 11.2 (exenta por diseño en el oráculo), Gun contra Personaje-Objeto (duda d4), Revive 12.11.2 (solo `test_revive.js`).
+
+**Índice frase a frase** (`audit/audit_indice_reglas.js`, `audit/indice_reglas.json`): 571 frases del Reference Manual con huella sha1 y 6 primeras palabras (sin texto completo), estados cubierta / no_normativa / hueco, anclas a aserciones de los oráculos y a pruebas, comprobación de que las pruebas citadas existen y pasan, detección de cambio de reglamento y autoprueba de 8 corrupciones (8/8 detectadas). Se añadieron `test_clausulas.js`, `test_clausulas2.js` y `test_clausulas3.js` (pruebas dirigidas por frase para 13.x, 7.x, 8.x, 9.x, 15.x, 4–6, 12.x). Cobertura actual: ver la salida del índice; los HUECOS restantes (preparación 1–2, variantes 17, Stationfall 18, partes de 3–5, 11, 15, 16) están declarados dentro del oráculo (límite l13) y NO están verificados.
+
+**Prueba visual** (`audit/visual_movil.py`): Chrome headless 390×844 y 844×390, 400 acciones aleatorias cada una: 0 ventanas fuera de pantalla, sin scroll horizontal, 0 errores de consola. No medido: dispositivo real, gestos táctiles, rendimiento 3D con WebGL real. Las ventanas modales de Stationfall no son arrastrables (la norma de arrastre se pidió para Warhammer: The Old World).
+
+**No verificado / límites honestos**: tablero y tablas de preparación transcritos de imágenes (compartidos por motor y oráculo); datos de personajes salvo las 24 agendas (comparadas a mano con el Dossier); habilidades por personaje solo parcialmente modeladas; Copy/Robdata, Drones/Clones, Polizón fuera del tablero; puntuación 16.x solo por el oráculo #1; el reglamento de la expansión nunca se proporcionó; no hay registros de partidas reales del usuario.

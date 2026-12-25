@@ -34,6 +34,7 @@ function prepareEscapes(S){
   if(S.offsites)for(const k of ['authorities','news'])(S.offsites[k]||[]); // Data in Offsites counts as Escaped (handled in agendas)
   if(S.rescue&&S.rescue.briefcaseOuter)S.escItems.push('Briefcase');
   S.escItems=[...new Set(S.escItems)];
+  require('./itemchars.js').sync(S);   // Item-Characters (Rat): Escaped si su portador/Pod Escapó
 }
 function stationfall(S){
   S.stationfallStarted=true;
@@ -75,7 +76,7 @@ function applyDeliver(S,ch){
 function autoDeliver(S){let d;while((d=getDeliver(S))){const o=d.options.find(x=>x.kind==='deliver')||d.options[0];applyDeliver(S,o);}S.deliver=null;}
 function bonusPoints(S,P){
   let pts=0;
-  if(P.schro)return 0;
+  if(P.schro&&!P.enigma)return 0;   // 3.5.1 (Dossier Stranger — Enigma conserva los Bonus Characters)
   for(const bid of P.bc){const b=String(bid).split('~')[0],bc=S.chars[b],d=C[b];if(!bc)continue;
     const [kind,n]=d.bonus||[];
     if(kind==='friend'&&b==='Maintenance Clones'&&S.clones){const e=S.clones.filter(x=>x.escaped).length;pts+=e*n+(e===S.clones.length?1:0);}
@@ -96,7 +97,8 @@ function score(S,p){
   const hyde=P.pcName==='Doctor'&&P.doctorId!=='jekyll';
   const m=mult!=null?mult:(hyde?2:1);
   if(P.pcName==='Billionaire')bribes=0;
-  bribes+=m*(pc.bribesOn||[]).filter(q=>q!==p&&!(S.variant==='two'&&S.owner[q]===S.owner[p])).length;       // 16.4.6.2 (17.2.8: not Bribes from your own other colour)
+  const blEsc=!!(S.chars.Billionaire&&escaped(S,S.chars.Billionaire));   // Dossier Billionaire: «Grey Bribes only score if Billionaire Escapes»
+  bribes+=m*(pc.bribesOn||[]).filter(q=>q==='G'?blEsc:(q!==p&&!(S.variant==='two'&&S.owner[q]===S.owner[p]))).length;       // 16.4.6.2 (17.2.8: not Bribes from your own other colour)
   const pen=Math.max(0,outsidePool(S,P)-influenceLimit(S,P)); // 16.4.7
   return {p,primary:prim.total,detail:prim.detail,bonus,bribes,penalty:pen,total:prim.total+bonus+bribes-pen};
 }

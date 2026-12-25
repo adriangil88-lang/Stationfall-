@@ -6,8 +6,15 @@ function has(S,n,id){
   if(id==='peacekeeper'&&c&&c.pc!=null&&d.rv.includes('authorizedForce'))return false; // Authorized Force: lose Peacekeeper
   if(d.ab.includes(id))return true;
   if(c&&c.pc!=null&&d.rv.includes(id))return true;       // Reveal Powers only once the Character is a PC
-  if(S.granted&&S.granted[n]&&S.granted[n].includes(id))return true; // e.g. Talk Them Through It, Bots
+  if(S.granted&&S.granted[n]&&S.granted[n].includes(id))return true; // e.g. Bots
+  if((id==='juryRig'||id==='tunnelRat')&&talkThroughIt(S,n))return true;
   return false;
+}
+// Dossier Troubleshooter — Talk Them Through It (Reveal Power): «During your turn, if Troubleshooter is Live, your Conspirators move and act as though they have Jury Rig and Tunnel Rat.»
+function talkThroughIt(S,n){
+  const tb=S.chars['Troubleshooter'];if(!tb||tb.pc==null||S.cur!==tb.pc||tb.state!=='live'||tb.mesosphere||tb.escaped)return false;
+  const c=S.chars[n];if(!c||n==='Troubleshooter')return false;
+  return S.active===n&&require('./turn.js').isConsp(S,c,tb.pc);
 }
 const isType=(n,t)=>C[n]&&C[n].types.includes(t);
 // Officer 4.4: Step (or be Dragged) through Locks if not Blackout
