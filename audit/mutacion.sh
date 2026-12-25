@@ -18,7 +18,8 @@ PY
   if [ $rc -ne 0 ]; then echo "?? $file :: $from (no aplica)"; mv "$file.orig" "$file"; continue; fi
   r2=$(timeout 150 node oracle2.js 120 5 2>&1 | grep -c "^VIOLACIONES")
   r1=$(timeout 150 node oracle.js 60 5 2>&1 | grep -c "^VIOLACIONES")
-  if [ "$r1" -gt 0 ] || [ "$r2" -gt 0 ] ; then echo "MUERTO   o1=$r1 o2=$r2 :: $file :: $from -> $to"; kill=$((kill+1)); else echo "SOBREVIVE :: $file :: $from -> $to"; surv=$((surv+1)); fi
+  rt=0; for tf in test_clausulas*.js test_sec2.js test_revive.js test_powers.js test_grey.js test_telepathy.js test_ratitem.js; do timeout 60 node $tf >/dev/null 2>&1 || { rt=1; break; }; done
+  if [ "$r1" -gt 0 ] || [ "$r2" -gt 0 ] || [ "$rt" -gt 0 ] ; then echo "MUERTO   o1=$r1 o2=$r2 pruebas=$rt :: $file :: $from -> $to"; kill=$((kill+1)); else echo "SOBREVIVE :: $file :: $from -> $to"; surv=$((surv+1)); fi
   mv "$file.orig" "$file"
 done < "${MUTANTES:-../audit/mutantes.txt}"
 echo "muertos=$kill sobreviven=$surv"

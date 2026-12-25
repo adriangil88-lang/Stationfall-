@@ -105,3 +105,9 @@ Nuevas pruebas por frase: `test_clausulas4.js` (preparación, jugadores, Seccion
 - Aserciones flojas que escribí (tautologías, `||true`) las eliminé o endurecí antes de contarlas.
 - Límite honesto (también dentro del oráculo): una aserción propia comprueba la parte comprobable de su frase con el motor real, escrito por la misma autora; no sustituye a oracle.js/oracle2.js, y no cubre lo que depende de imágenes ni de las 7 dudas de interpretación.
 - Regresión: `run_all_tests.sh` ALL OK; oracle.js y oracle2.js sin violaciones (semillas 3, 8, 21, 34, 55 × 200 partidas); autoprueba del índice 8/8.
+
+## Re-verificación (2026-12-25, tarde)
+- Pruebas por frase + regresión: ALL OK. Índice: 306/309 con aserción propia, 0 ampliamente ancladas, 3 huecos de imágenes (2.1.1, 2.2.5, 2.2.6). Autoprueba del índice 8/8.
+- Mutación (arnés ampliado: ahora cuenta también las pruebas por frase, no solo los oráculos): 7 mutantes, 5 muertos, 2 supervivientes clasificados: (a) Gun contra Personaje-Item (duda d4, declarada en oracle2); (b) quitar la guarda de Jammers en `sectionactions.js` línea 135: equivalente, porque la línea 100 impone la misma regla (7.2.1.1) antes.
+- Prueba visual 390×844 y 844×390: 0 ventanas fuera de pantalla, 0 errores de consola. No medido: dispositivo real, gestos táctiles, rendimiento 3D. Las ventanas de Stationfall no se arrastran (esa norma era de Warhammer).
+- Partidas reales: no se aportó ningún registro; no se ha comparado nada.
