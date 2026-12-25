@@ -95,7 +95,10 @@ function greedyChoose(S,d,model,rnd){
 }
 function choose(S,d,model,level,rnd,traj){
   const p=d.player;
-  if(typeof process!=='undefined'&&process.env&&process.env.FORCEACT&&d.type==='activate'&&level==='medium'){const a=(d.options||[]).filter(o=>o.kind==='activate');if(a.length&&Math.random()<+process.env.FORCEACT)return a[Math.floor(Math.random()*a.length)];}   // solo entrenamiento (currículo): fuerza a explorar el nivel de Acciones
+  if(typeof process!=='undefined'&&process.env&&process.env.FORCEACT&&p===0&&d.type==='activate'&&level==='medium'&&(d.options||[]).some(o=>o.kind==='activate')&&Math.random()<+process.env.FORCEACT){ // solo entrenamiento: exploración en «activar»; se registra en la trayectoria para que el aprendizaje vea el resultado
+    const {list,opts}=candidates(d);const ix=list.map((o,k)=>o&&o.kind==='activate'?k:-1).filter(k=>k>=0);const k=ix[Math.floor(Math.random()*ix.length)];
+    if(traj&&list.length>1){const feats=featurize(S,p,d,opts);traj.push({p,feats,pr:softmax(feats.map(f=>model.score(f)),1),i:k});}
+    return list[k];}
   if(level==='search'){const SRm=require('./search.js');const r=SRm.chooseSearch(S,d,model,'medium',rnd,{rollouts:+process.env.EIR||4,topK:3,beta:12},traj);if(r!==null&&r!==undefined)return r;level='medium';}   // solo entrenamiento: mejora por búsqueda (expert iteration)
   if(level==='greedy'){const g=greedyChoose(S,d,model,rnd);if(g)return g;level='medium';}let {list,opts}=candidates(d);
   // A declared Bribe/Kompromat cannot be "cancelled" by the AI just to repeat it (that is a free-action loop): drop 'end' there when something else is possible.

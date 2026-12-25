@@ -7,6 +7,8 @@
 //  - una fracción de partidas (EI) se juega con búsqueda por simulación y la política se acerca a su distribución (cross-entropy)
 const fs=require('fs'),path=require('path');const AI=require('./ai.js');const {playGame,mulberry}=require('./selfplay.js');const SC=require('./scoring.js');
 const ROUNDS=+process.argv[2]||1,GPR=+process.argv[3]||300,DIR=process.argv[4]||'/tmp/league';
+const SHAPE=+process.env.SHAPE||0; // recompensa de entrenamiento (solo entrenamiento, NO cambia las reglas): ventaja relativa inmediata que produce cada acción (defender/atacar objetivos, forzar al rival)
+const FORCE=process.env.FORCEACT;delete process.env.FORCEACT; // exploración solo durante el entrenamiento del aprendiz (asiento 0), nunca en la evaluación
 const BETA=+process.env.ENT||0.08,LR=+process.env.LR||0.02,EIF=+(process.env.EIFRAC||0.08),EILR=+process.env.EILR||0.05,CAP=10;
 fs.mkdirSync(DIR,{recursive:true});
 const M=f=>new AI.Model(JSON.parse(fs.readFileSync(f)));
@@ -21,9 +23,18 @@ const cache={};const poolModel=e=>cache[e.f]||(cache[e.f]=M(e.f));
 const rnd=mulberry(777+st.round*1000+(Date.now()%1000));
 let base=0;
 const pot=(S)=>{const S2=JSON.parse(JSON.stringify(S));SC.stationfall(S2);SC.autoDeliver(S2);const r=S2.players.map(P=>SC.score(S2,P.id).total);const m=r.reduce((a,b)=>a+b,0)/r.length;return r.map(x=>(x-m)/6);};
+const rel=S=>{const S2=JSON.parse(JSON.stringify(S));SC.stationfall(S2);SC.autoDeliver(S2);const r=S2.players.map(P=>SC.score(S2,P.id).total);let o=0;for(let i=1;i<r.length;i++)o+=r[i];return (r[0]-o/(r.length-1))/6;};
+let lastAct=-1; // índice (en la trayectoria) de la última decisión de ACTIVAR del aprendiz: recibe también el crédito de lo que desbloquea
+const shapeHook=(S,d,ch,ph,pre,traj)=>{
+  if(!SHAPE||d.player!==0)return null;
+  if(d.type==='activate'&&ph==='pre'){lastAct=traj.length-1;return null;}
+  if(d.type!=='act'||!ch||ch.kind==='end'||ch.kind==='wait')return null;
+  if(ph==='pre')return {b:rel(S),n:traj.length-1,la:lastAct};
+  const v=rel(S)-pre.b;const st=traj[pre.n];if(st&&st.p===0)st.shape=(st.shape||0)+v;
+  const sa=traj[pre.la];if(sa&&sa.p===0)sa.shape=(sa.shape||0)+v;return null;};
 function game(opp,lvLearner,record,seat0=true){
   const ms=[learner,...opp.map(poolModel)],lv=[lvLearner,...opp.map(e=>e.lv)];
-  return playGame({players:4,seed:1+Math.floor(rnd()*1e6)},ms,lv,rnd,record);
+  return playGame({players:4,seed:1+Math.floor(rnd()*1e6)},ms,lv,rnd,record,12000,{onStep:shapeHook});
 }
 function sample(){const o=[];for(let i=0;i<3;i++)o.push(st.pool[Math.floor(rnd()*st.pool.length)]);return o;}
 function learn(S,res,traj,ei){
@@ -36,8 +47,9 @@ function learn(S,res,traj,ei){
   for(const s of steps){
     const nf=s.feats.length,acc={};const pr=s.pr;
     // REINFORCE
-    for(const t of s.feats[s.i])acc[t]=(acc[t]||0)+sc;
-    for(let k=0;k<nf;k++){const pk=pr[k];if(pk<1e-6)continue;for(const t of s.feats[k])acc[t]=(acc[t]||0)-sc*pk;}
+    const cc=sc+(s.shape?LR*SHAPE*s.shape/Math.sqrt(steps.length):0);
+    for(const t of s.feats[s.i])acc[t]=(acc[t]||0)+cc;
+    for(let k=0;k<nf;k++){const pk=pr[k];if(pk<1e-6)continue;for(const t of s.feats[k])acc[t]=(acc[t]||0)-cc*pk;}
     // entropía: dH/dz_k = -p_k (log p_k + H)
     let H=0;for(let k=0;k<nf;k++)if(pr[k]>1e-9)H-=pr[k]*Math.log(pr[k]);
     const e=BETA*LR/Math.sqrt(steps.length);
@@ -59,7 +71,7 @@ function evaluate(model,n){ // aprendiz (nivel medio) contra 3 rivales del pool;
 for(let r=0;r<ROUNDS;r++){
   const t0=Date.now();let ent=0;
   for(let g=0;g<GPR;g++){
-    const ei=rnd()<EIF;const {S,res,traj}=game(sample(),ei?'search':'medium',true);
+    const ei=rnd()<EIF;if(FORCE)process.env.FORCEACT=FORCE;const {S,res,traj}=game(sample(),ei?'search':'medium',true);delete process.env.FORCEACT;
     learn(S,res,traj,ei);
   }
   st.round++;

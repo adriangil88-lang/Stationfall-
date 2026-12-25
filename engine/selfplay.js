@@ -15,9 +15,9 @@ function playGame(opts,models,levels,rnd,record,maxSteps=12000,hooks={}){
     if(d.type==='notice'&&!d.options)ch=null;
     else if(d.type==='notice'){ch=d.options.length?d.options[0]:null;}
     else{const who=seatOwner(d.player);ch=AI.choose(S,d,models[who]||models[0],levels[who]||levels[0],rnd,record?traj:null);}
-    const pre=hooks.onStep?hooks.onStep(S,d,ch,'pre'):null;
+    const pre=hooks.onStep?hooks.onStep(S,d,ch,'pre',null,traj):null;
     T.apply(S,ch);n++;
-    if(hooks.onStep)hooks.onStep(S,d,ch,'post',pre);
+    if(hooks.onStep)hooks.onStep(S,d,ch,'post',pre,traj);
   }
   SC.stationfall(S);
   let g;while((g=SC.getDeliver(S))){const who=seatOwner(g.player);const o=AI.choose(S,Object.assign({type:'deliver'},g),models[who]||models[0],levels[who]||levels[0],rnd,record?traj:null);SC.applyDeliver(S,o);}

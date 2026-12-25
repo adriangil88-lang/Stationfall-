@@ -128,3 +128,8 @@ Nuevas pruebas por frase: `test_clausulas4.js` (preparación, jugadores, Seccion
 - `engine/league.js` (reanudable): aprendiz contra un pool que crece con sus versiones anteriores + rivales fijos (hard pasivo, greedy, modelos activos); REINFORCE con base móvil + bonus de entropía (ENT) + mejora por búsqueda (EIFRAC, política hacia la distribución de rollouts; nivel interno `search` en ai.js). 15 rondas (~2000 partidas): sin mejora sobre el medio actual (12,5% vs 17,5% de victorias frente a 3 difíciles; ~1,3 acciones/partida). No adoptado; declarado como límite en `l-ia`.
 
 - Liga larga (36 rondas ≈ 5000 partidas) + control de 300 partidas vs 3 difíciles: aprendiz 16,7% victorias / 0,97 pts / 1,0 acciones; medio actual 18,0% / 1,06 / 1,1. Sin mejora → detenido según el criterio previo; no se adoptó. Siguen vigentes los modelos fácil/medio/difícil anteriores.
+
+## Recompensa moldeada (2026-12-25, noche)
+- Moldeo solo de entrenamiento (no cambia reglas ni puntuación): league.js con SHAPE (ventaja inmediata relativa de cada acción, también acreditada a la decisión de activar) y exploración FORCEACT: sin efecto medible (~1 acción/partida, activación 0,5/12.8).
+- `engine/bc.js` (clonación de conducta sobre un jugador que elige por Δ puntuación relativa; 3617 muestras, 8 épocas): medio ahora activa 7,1/12,8 oportunidades, variación con la semilla 90-98% en activar/renegociar, victorias 25,0% (antes 23,5%); acciones reales por partida ~1 (act:end domina). Adoptado como `models/medium`.
+- CORRECCIÓN: la cifra «fácil ≈10 acciones/partida» informada antes se midió con FORCEACT=0.9 en la evaluación; sin forzar, fácil y medio hacían ~1.
